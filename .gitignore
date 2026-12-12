@@ -1,7 +1,7 @@
 # Build and generated review output
 /target/
 /dist/
-/.csu/runs/
+/.csu/
 /verification/self_check.json
 
 # Agent process state

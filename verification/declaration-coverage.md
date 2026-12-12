@@ -7,7 +7,8 @@
 
 ## 定位方式
 
-实现统一见 [review.rs](../src/review.rs) 的 `DeclarationReview::collect_node`、`observe_callable` 和 `parameter_binding`，表内补充具体函数名。
+从 [observe.rs](../src/review/observe.rs) 的 `DeclarationReview::collect_node`、`observe_callable` 和 `parameter_binding` 查找语法入口。
+按检查对象追踪[标识符判断](../src/review/identifier.rs)与[文档判断](../src/review/documentation.rs)。
 算法与状态解释见[技术参考](../docs/technical.md#语言观察)；本页记录覆盖证据，不另行定义规则。
 
 | 测试缩写 | 文件 |

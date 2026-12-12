@@ -55,14 +55,14 @@ struct ErrorBody<'projection> {
     code: &'projection str,
     message: &'projection str,
 }
-/// 将审查终态投影为稳定 JSON
+/// 区分封存结果 `review` 与错误 `error`
 ///
 /// # Arguments
-/// - terminal： 待投影的审查终态
+/// - terminal： 审查终态
 /// # Returns
-/// - 对外 JSON 字节
+/// - UTF-8 JSON 字节，不含末尾换行
 /// # Errors
-/// - JSON 序列化失败时返回错误
+/// - 序列化失败时返回 `serde_json::Error`
 pub fn project_javascript_object_notation(
     terminal: &ReviewTerminal,
 ) -> Result<Vec<u8>, serde_json::Error> {
@@ -111,7 +111,7 @@ pub fn project_javascript_object_notation(
         }
     }
 }
-/// 按等级统计审查问题数量
+/// 统计各等级的问题数
 fn summarize(review: &SealedReview) -> FindingSummary {
     let mut summary = FindingSummary {
         total: review.findings().len(),
@@ -125,38 +125,13 @@ fn summarize(review: &SealedReview) -> FindingSummary {
     }
     summary
 }
-/// 按展示顺序返回审查问题的引用，不改变封存结果
+/// 按等级和规则排序，同一规则保留封存顺序
 fn presentation_ordered_findings(review: &SealedReview) -> Vec<&Finding> {
     let mut findings: Vec<_> = review.findings().iter().collect();
-    findings.sort_by_key(|finding| {
-        (
-            finding.grade(),
-            presentation_entry(review, finding.rule()).0,
-        )
-    });
+    findings.sort_by_key(|finding| (finding.grade(), finding.presentation.0));
     findings
 }
-/// 返回规则的展示顺序和所属章节
-fn presentation_entry<'review>(
-    review: &'review SealedReview,
-    rule: &str,
-) -> (usize, &'review str) {
-    review
-        .presentation
-        .chapters
-        .iter()
-        .flat_map(|chapter| {
-            chapter
-                .rules
-                .iter()
-                .map(move |identity| (identity, chapter.chapter.as_str()))
-        })
-        .enumerate()
-        .find(|(_, (identity, _))| identity.as_str() == rule)
-        .map(|(rank, (_, chapter))| (rank, chapter))
-        .expect("compiled presentation must contain every Finding Rule")
-}
-/// 从封存覆盖账本提取稳定排序的 Blocked family 证据
+/// 列出各文件的受阻原因
 fn blocked_family_details(
     review: &SealedReview,
 ) -> Vec<BlockedFamilyDetail<'_>> {
@@ -178,12 +153,12 @@ fn blocked_family_details(
         })
         .collect()
 }
-/// 将审查终态投影为人类可读文本
+/// 列出问题与受阻原因，或报告错误
 ///
 /// # Arguments
-/// - terminal： 待投影的审查终态
+/// - terminal： 审查终态
 /// # Returns
-/// - 人类可读终态文本
+/// - 按等级和章节分组的报告或错误说明
 /// # Errors
 /// - 无
 pub fn project_human(terminal: &ReviewTerminal) -> String {
@@ -227,8 +202,7 @@ pub fn project_human(terminal: &ReviewTerminal) -> String {
                 output.push_str("Finding evidence:\n");
                 let mut chapter = "";
                 for finding in presentation_ordered_findings(review) {
-                    let finding_chapter =
-                        presentation_entry(review, finding.rule()).1;
+                    let finding_chapter = finding.presentation.1;
                     if finding_chapter != chapter {
                         chapter = finding_chapter;
                         let _ = writeln!(output, "Chapter: {chapter}");
@@ -280,7 +254,7 @@ pub fn project_human(terminal: &ReviewTerminal) -> String {
         }
     }
 }
-/// 生成包含来源和文件数的审查范围说明
+/// 标明审查范围和文件数
 fn scope_label(scope: &ReviewedScope) -> String {
     match scope {
         ReviewedScope::Documents { revision, files } => {

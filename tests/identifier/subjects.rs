@@ -119,7 +119,7 @@ fn constant_forms_keep_registered_representation() {
     }
 }
 
-/// 验证 Python 原生类型和成员的来源证据沿不同声明形式保持一致
+/// 核对 Python 类型与成员的来源
 #[test]
 fn python_native_sources_keep_declaration_roles() {
     for source in [
@@ -158,7 +158,7 @@ fn python_native_sources_keep_declaration_roles() {
     );
 }
 
-/// 验证 Python 原生声明角色不会退化成普通赋值或接收者
+/// 区分 Python 声明、赋值与接收者
 #[test]
 fn python_native_declaration_roles_keep_canonical_names() {
     for (source, subject, expected_count) in [
@@ -457,7 +457,7 @@ fn python_observes_each_binding_declaration_once_and_excludes_uses() {
     assert_eq!(identifier_count(&review), 12);
 }
 
-/// 验证 Python 类型参数、匿名函数参数和导入别名均被检查
+/// 检查类型参数、匿名函数参数和导入别名
 #[test]
 fn python_observes_type_parameters_anonymous_parameters_import_aliases() {
     let source = r#"type A[T] = tuple[T]
@@ -571,7 +571,7 @@ J:
     assert_eq!(identifier_count(&review), 18);
 }
 
-/// 验证 C++ 检查声明名称但不把固定函数拼写和引用当作自选名称
+/// 区分 C++ 自选名称、固定拼写和引用
 #[test]
 fn cpp_observes_declared_names_but_excludes_fixed_callable_spellings_and_uses()
 {
@@ -613,7 +613,7 @@ Z:
     assert_eq!(identifier_count(&review), 28);
 }
 
-/// 验证拉丁和希腊候选名称按完整词元及 Unicode 小写匹配
+/// 核对拉丁与希腊候选词元的小写匹配
 #[test]
 fn candidate_registry_matches_frozen_latin_and_greek_forms() {
     const NAMED: [&str; 24] = [

@@ -12,7 +12,7 @@
 |---|---|---|
 | Format 与 Clippy | Rust 源码满足格式和静态检查 | 产品行为正确 |
 | 行为测试 | 公共入口对固定样例给出预期结果 | 外部项目合规或性能达标 |
-| CSU 自检 | 产品及测试源码达到 `Sealed + Clean + Complete` | 运行时或科学正确性 |
+| CSU 自检 | Rust 源码、测试和两端 Python 调用器达到 `Sealed + Clean + Complete` | 运行时或科学正确性 |
 | 解析准入 | 固定解析器对冻结源码的接纳与排除可复现 | 发布阈值或完整语言支持 |
 | 性能测量 | 指定 Windows 环境中冻结负载的耗时与峰值工作集 | 其他平台性能 |
 | 候选绑定 | 收据、脚本、Authority、源码和二进制属于同一候选 | 已提交、打标签或发布 |
@@ -34,12 +34,13 @@
 | 收据 | [parser-admission.json](parser-admission.json) | 固定解析器的准入观察 |
 | 收据 | [release_runs.json](release_runs.json) | 性能运行、资源使用与结果摘要 |
 | 脚本 | [verify-inputs.ps1](verify-inputs.ps1) | 重算身份、验证适用性并晋升收据 |
-| 脚本 | `measure-*.ps1` | 生成解析、性能和自检暂存收据 |
+| 脚本 | [measure-parser-admission.ps1](measure-parser-admission.ps1) | 写入解析准入收据 |
+| 脚本 | [measure-release.ps1](measure-release.ps1)、[measure-self-check.ps1](measure-self-check.ps1) | 生成性能和自检暂存收据 |
 | 临时产物 | `target/<运行标识>/` | 可重建语料与待验证收据，不提交 |
 | 审查记录 | `.csu/runs/<运行标识>/` | 普通 CSU 审查证据，与发布测量分离 |
 
-`self_check.json` 是本地或 CI 晋升的候选收据，不提交。样例、冻结输入、生成语料和收据是不同材料；
-清理临时产物不能删除冻结输入。发布包只携带 `docs/*.md`，不携带本目录。
+`self_check.json` 是本地或 CI 晋升的候选收据，不提交。清理临时产物时保留冻结输入。
+[文档索引](../docs/README.md#源码仓库中的验证资料)列出发布包内容。
 
 ## 样例与冻结负载
 
@@ -61,17 +62,20 @@
 不以定时采样替代。[Windows 定义](https://learn.microsoft.com/en-us/windows/win32/psapi/process-memory-usage-information)
 说明该指标；它不等于私有分配量。
 
-自检收据另行绑定格式、Clippy、测试、两组 CSU 自检和最终候选身份。
-验证器把存在的 `.gitattributes` 与 `.csu/plans/` 登记为未跟踪维护输入，这些路径和摘要均参与候选身份。
+自检收据绑定格式、Clippy、Rust 测试、`src/` 和 `tests/` 两份工作区审查结果及最终候选身份。
+Rust 测试中的 [self_check](../tests/self_check.rs) 还审查两端 Python 调用器及其测试源码。
+[调用器行为测试](../tests/README.md#运行)单独运行。
+验证器只登记 Git 列出的未跟踪维护输入。本仓库忽略根目录下的 `.csu/`，自检事实保存在 [authorities/self-review/](authorities/self-review/)。
 测量后的功能补丁只排除规范性能收据 `release_runs.json`，
 benchmark manifest 在测量前后保持不变。
 
 源码、测试、Authority、规范、文档、脚本或冻结清单变化都会使旧收据失效。
-历史收据可以描述历史运行，不能改名、重绑或手工修改成当前候选证据。
+收据仅适用于其绑定的输入、程序和环境，禁止改名、重绑或手工修改后用作其他候选的证据。
 
 ## 复现与晋升
 
-以下命令从仓库根目录运行，参考测量环境为 Windows 与 PowerShell 7。
+在独立候选工作区的仓库根目录运行以下命令。先核对 [benchmark-manifest.json](benchmark-manifest.json)
+中的硬件、Windows、工具版本和电源计划，再用同一运行标识替换命令中的 `<运行标识>`。
 
 1. 运行开发检查并构建 release 二进制。
 
@@ -80,16 +84,21 @@ benchmark manifest 在测量前后保持不变。
    cargo clippy --locked --all-targets -- -D warnings
    cargo test --locked
    cargo build --locked --release
+   $env:CSU_EXECUTABLE = "target/release/csu.exe"
+   python -B verification/test_review_host.py -v
    ```
 
-2. 为一次未使用的运行目录构建并验证语料，同时冻结测量候选。
+   确认解析准入收据绑定当前程序。需要重新测量时，先保留原候选资料，再运行
+   `pwsh -NoProfile -File verification/measure-parser-admission.ps1`。脚本默认直接写入 `verification/parser-admission.json`。
+
+2. 构建或核对语料，冻结测量候选。
 
    ```powershell
    pwsh -NoProfile -File verification/verify-inputs.ps1 -BuildCorpus -PrepareMeasurement -OutputDirectory target/<运行标识>/corpus
    ```
 
-   已有语料时改用 `-VerifyCorpusDirectory <语料目录> -PrepareMeasurement`。语料目录必须不存在或为空，
-   且其祖先不能是重解析点。
+   `-BuildCorpus` 使用新目录或空目录。已有完整语料时，改用 `-VerifyCorpusDirectory <语料目录> -PrepareMeasurement`。
+   语料路径及其祖先不能是重解析点。
 
 3. 生成性能暂存收据。`-DiagnosticIncomplete` 保留冻结负载的真实不完整结论，不关闭规则。
 
@@ -116,9 +125,10 @@ benchmark manifest 在测量前后保持不变。
    pwsh -NoProfile -File verification/verify-inputs.ps1
    ```
 
-暂存收据位于语料之外；准备后任何候选输入变化都要求重新开始。脚本负责测量和验证，只有校验器可以晋升规范收据。
+性能和自检暂存收据放在语料目录之外，由校验器验证并晋升。准备后改动候选输入需重新测量。
 
 ## 发布边界
 
 本地收据不代表已经提交、打标签、推送、打包或发布。
-最终发布由干净标签的 CI 构建平台构件，并需要人工验收实际 CI 结果。
+[发布工作流](../.github/workflows/release.yml)运行 Rust 测试、构建程序、检查版本并运行调用器测试。
+完整候选验收按上面的步骤单独执行。发布前还需核对标签和各平台的 CI 结果。

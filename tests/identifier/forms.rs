@@ -79,7 +79,7 @@ fn four_language_role_forms_accept_the_frozen_baseline() {
     );
 }
 
-/// 验证 C 与 C++ typedef 保留各自的类型名称形式
+/// 核对 C 和 C++ 的 typedef 命名形式
 #[test]
 fn native_typedef_names_keep_language_specific_forms() {
     for (path, source, valid) in [

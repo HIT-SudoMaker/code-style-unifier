@@ -1,15 +1,9 @@
-use super::OBJECT_ORIENTED_PATH;
-use super::PROCEDURAL_PATH;
-use super::VALID_CPP;
-use super::VALID_PROCEDURAL;
-use super::VALID_PYTHON;
-use super::VALID_RUST;
-use super::assert_complete_clean;
-use super::assert_exact_hard;
-use super::has_rule;
-use super::review;
-use csu::Completion;
-use csu::FindingGrade;
+use super::{
+    OBJECT_ORIENTED_PATH, PROCEDURAL_PATH, VALID_CPP, VALID_PROCEDURAL,
+    VALID_PYTHON, VALID_RUST, assert_complete_clean, assert_exact_hard,
+    has_rule, review,
+};
+use csu::{Completion, FindingGrade};
 
 /// 表示一个画像的规范源码与叙述区变异锚点
 struct NarrativeProfile {
@@ -151,7 +145,7 @@ enum FieldProfile {
     Native,
 }
 
-/// 按指定格式生成字段条目，区分 `- x：p` 与 `x:p`
+/// 生成指定格式的文档字段
 fn structured_entries(
     native: bool,
     layout: FieldLayout,
@@ -294,7 +288,7 @@ fn layout_source(profile: FieldProfile, layout: FieldLayout) -> String {
     }
 }
 
-/// 验证最短空格对齐通过，各类字段布局缺陷被拒绝
+/// 核对字段的最短空格对齐
 #[test]
 fn structured_field_layouts_are_exact_or_hard() {
     let names = ["calculate_velocity"];
@@ -360,7 +354,7 @@ fn structured_field_layouts_are_exact_or_hard() {
     }
 }
 
-/// 验证四语言公开方法要求完整合同，内部方法只需摘要
+/// 区分公开方法与内部方法的文档要求
 #[test]
 fn public_and_internal_method_tiers_close_per_profile() {
     let cases = [
@@ -432,7 +426,7 @@ fn public_and_internal_method_tiers_close_per_profile() {
     }
 }
 
-/// 验证四语言文档在摘要、字段和正文中报告句号，同时保留技术拼写中的点号
+/// 区分正文句号与技术拼写中的点号
 #[test]
 fn sentence_punctuation_is_owned_per_profile() {
     for profile in &NARRATIVE_PROFILES {
@@ -443,6 +437,7 @@ fn sentence_punctuation_is_owned_per_profile() {
             ("计算平均速度", "计算平均速度。"),
             ("计算平均值", "计算平均值。继续计算"),
             ("计算平均值", "计算平均值."),
+            ("计算平均值", "计算平均值 **Stop.**"),
             ("计算平均速度", "Calculate velocity."),
         ] {
             let source = base.replacen(anchor, value, 1);
@@ -512,11 +507,12 @@ fn parenthesized_documentation_requires_owner_review() {
     }
 }
 
-/// 验证 Rust 代码示例保留句号且不能代替文档合同
+/// 区分 Rust 代码示例与真实文档字段
 #[test]
 fn rust_documentation_code_preserves_punctuation_and_rejects_contract() {
     for example in [
         "/// ```text\n/// # Returns\n/// - 计算结果（示例）。\n/// ```\n",
+        "/// ```text\n/// # Panics\n/// ```\n",
         "///     - 计算结果（示例）。\n",
     ] {
         let source = VALID_RUST.replacen(
@@ -529,6 +525,16 @@ fn rust_documentation_code_preserves_punctuation_and_rejects_contract() {
             example,
         );
     }
+    let empty_panics =
+        VALID_RUST.replacen("pub fn", "/// # Panics\npub fn", 1);
+    assert_exact_hard(
+        &review("empty-panics", &[("src/value.rs", &empty_panics)], &[]),
+        &[(
+            "src/value.rs",
+            "documentation.public_contract",
+            "calculate_velocity",
+        )],
+    );
     let source = "/// 计算平均速度\n///\n///     # Arguments\n///     - 无\n///     # Returns\n///     - 无\n///     # Errors\n///     - 无\npub fn calculate_velocity() {}\n";
     assert!(has_rule(
         &review("code-contract", &[("src/value.rs", source)], &[]),

@@ -214,7 +214,7 @@ fn rust_unknown_dependencies_keep_all_locations_and_known_order() {
     }
 }
 
-/// 验证未知 Rust 列表项保留已知相邻项和独立子列表的证据
+/// 核对未知 Rust 导入项旁的已知证据
 #[test]
 fn rust_unknown_members_preserve_known_list_evidence() {
     for (source, expected, wildcard) in [

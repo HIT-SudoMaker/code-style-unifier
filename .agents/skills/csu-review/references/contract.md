@@ -66,6 +66,58 @@ formatting.
 Setup and capture blockers belong to the skill, not CSU Terminal values. Stop at a
 capture blocker; diagnosis or another execution requires a request.
 
+#### Optional host for one project
+
+[review.py](../scripts/review.py) uses Python 3.9+ with the standard library.
+After resolving inputs, use it in place of the direct CLI capture above. Run
+from the skill directory or supply the script's full path.
+
+```text
+python -B scripts/review.py --project-root <project> --workspace src --workspace tests --executable <csu>
+```
+
+Specify one or more complete scopes. Scope paths and an optional `--authority`
+directory are relative to the project or absolute, including external snapshots.
+The executable path is relative to the caller or absolute. Without it the host
+uses `csu` on PATH. Without `--events`, every scope runs once in order and the
+largest exit code wins. A missing scope or capture failure contributes 2.
+
+For continuous use, add `--events` and send one UTF-8 JSON object per line on
+stdin. The host starts no watcher or service. Use one session per project and
+limit concurrent sessions to the available computing budget.
+
+- `{"path":"src/example.py"}` requests affected scopes. Changes to the selected
+  Authority or the project's `.git/HEAD` request all scopes. Ignore the entire
+  runs directory in the caller too.
+- `{"event":"auto"}` requests all scopes. Send it for branch switches, directory
+  changes and any edits the path feed cannot represent.
+- `{"event":"manual","workspace":"tests"}` replaces any pending automatic
+  request for that scope and queues an independent manual review.
+  `{"event":"cancel","workspace":"tests"}` drops pending automatic work and
+  invalidates older feedback. For these events and `auto`, omit `workspace` to
+  address all configured scopes. EOF drains the queue. The host exits 2 when
+  nothing ran or a cancellation left any requested scope without a fresh result,
+  including a cancellation after an earlier clean result.
+
+Invalidate previous feedback when submitting an edit. Each started request emits
+one JSON line with scope, generation, record directory when available and state.
+Only `current` carries a disposition. Compare generations within the same session
+and scope. A newer request replaces only pending automatic work. The host checks
+source names and bytes, Authority, executable and branch marker before and after
+review. These checks cannot detect a change reverted between observations without
+events. Changed automatic inputs queue a fresh generation. A `stale` manual run
+needs an explicit new request. A `blocked` capture is never retried automatically.
+
+Only read a new record after `RUN.txt` appears. The first ten lines retain skill,
+executable, version, executable hash, project, scope, Authority file and hash,
+command and exit code. The appended JSON line records the argument array, state,
+generation, file hashes and stage times in milliseconds. The recorded state
+applies when the marker is published. Check the delivered generation and state
+before displaying feedback because later events can invalidate the record.
+Keep older records as historical evidence. An intact `incomplete`, `rejected` or `failed` terminal with
+exit 2 is valid evidence. A truncated or inconsistent response stays in
+`CSU-STDOUT.txt`. Ignore unfinished `.part` files and directories missing the marker.
+
 ### 4. Interpret the terminal
 
 Validate terminal shape and internal consistency, not only JSON syntax or

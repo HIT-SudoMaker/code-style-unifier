@@ -38,7 +38,7 @@ enum OutputFormat {
     JavascriptObjectNotation,
 }
 
-/// 解析命令行并执行所选子命令
+/// 解析审查命令
 fn main() -> ExitCode {
     let CommandLine { command } = CommandLine::parse();
     match command {
@@ -50,7 +50,7 @@ fn main() -> ExitCode {
     }
 }
 
-/// 执行工作区审查，将投影写入标准输出并返回对应退出码
+/// 执行审查并返回退出码
 fn execute_review(
     authority: PathBuf,
     workspace: PathBuf,
@@ -76,10 +76,7 @@ fn execute_review(
             }
         }
     };
-    let mut standard_output = io::stdout().lock();
-    if standard_output.write_all(&bytes).is_err()
-        || standard_output.write_all(b"\n").is_err()
-    {
+    if output_projection(io::stdout().lock(), &bytes).is_err() {
         return ExitCode::from(2);
     }
     match disposition {
@@ -89,4 +86,23 @@ fn execute_review(
         | Disposition::Rejected
         | Disposition::Failed => ExitCode::from(2),
     }
+}
+
+/// 写出报告并刷新缓冲区
+fn output_projection(mut output: impl Write, bytes: &[u8]) -> io::Result<()> {
+    output.write_all(bytes)?;
+    output.write_all(b"\n")?;
+    output.flush()
+}
+
+/// 验证写入失败后保留的前缀
+#[test]
+fn projection_output_failure() {
+    let mut first = [0; 2];
+    assert!(output_projection(&mut first[..], b"data").is_err());
+    assert_eq!(&first, b"da");
+    let mut second = [0; 2];
+    let output = io::BufWriter::new(&mut second[..]);
+    assert!(output_projection(output, b"data").is_err());
+    assert_eq!(second, first);
 }

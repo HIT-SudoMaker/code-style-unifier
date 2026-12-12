@@ -56,7 +56,7 @@ fn rust_exposure_subjects_keep_direct_documentation_owners() {
     }
 }
 
-/// 验证公开 trait 默认方法与签名共享合同但嵌套函数保留内部要求
+/// 区分公开 trait 方法与嵌套函数的文档要求
 #[test]
 fn rust_public_trait_defaults_keep_direct_owner_visibility() {
     for ending in [";", " { 1.0 }"] {

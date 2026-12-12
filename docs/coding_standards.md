@@ -151,7 +151,7 @@ psi rho sigma tau theta upsilon xi zeta`。候选名称只触发待确认问题�
 ### 3.4 量值名称登记
 
 表示后缀只说明名称采用的表示方式，不证明量纲、换算、值域或运行正确性。具体名称与后缀的关系由项目登记，
-项目示例见源码仓库中的 [验证指南](https://github.com/HIT-SudoMaker/code-style-unifier/blob/main/verification/README.md#项目事实示例)，不能当作所有项目必须采用的单位词表。
+项目示例见源码仓库中的 [验证指南](https://github.com/HIT-SudoMaker/code-style-unifier/blob/main/verification/README.md#样例与冻结负载)，不能当作所有项目必须采用的单位词表。
 `quantity_concepts` 要求：概念名为非空 ASCII 小写下划线形式，每个概念至少登记一个后缀。
 后缀同样采用该形式，但每个小写段末尾可追加数字；原始后缀不得重复或含空白、大写、首尾或重复分隔符；生成的名称只能有一种拆分。
 
@@ -192,7 +192,7 @@ Python 类体中的 `__init_subclass__` 和 `__class_getitem__` 按隐式类方�
 C/C++ 按各 declarator 的限定层级识别常量：`const int *value` 是可变指针，`int *const VALUE` 是常量指针。
 函数指针对象不作为函数声明要求 callable 文档；C++ 范围 `for` 及结构化绑定中的自选名称照常计数和判断。
 C++ 按值 `const` 结构化绑定仅在直接结构证明数组元素为常量时按常量检查；无法证明的绑定归属受阻。
-引用绑定不因被引对象的 `const` 改判为具名常量；当前数组证明的精确范围见[技术参考](technical.md#语言观察)。
+引用绑定不因被引对象的 `const` 改判为具名常量；数组证明的适用条件见[声明覆盖清单](https://github.com/HIT-SudoMaker/code-style-unifier/blob/main/verification/declaration-coverage.md#c-与-c)。
 
 Python 原生库声明由模块或类体内可追溯的直接导入证明，允许直接导入的 `as` 名称；先前的同名绑定、条件导入和精确属性改写
 不能当作原生来源。直接继承 `enum.Enum`、`IntEnum`、`StrEnum`、`Flag`、`IntFlag` 的类中，普通字面量和
@@ -320,7 +320,7 @@ Python 每条 `import` 语句中的模块逐项分类、定位；一条多模块
 
 Python 缺失的分类逐项保留位置和模块名称，多个缺口共存于同一文件的依赖类别受阻说明中。
 `python_reorder_safe` 为 false 时不报告排序或空行问题，但不解除分类或混合类别布局的完成性缺口。
-函数、类和分支中的静态导入本身不再造成能力受阻。动态导入调用和运行期目标解析不属于直接声明检查。
+函数、类和分支内的静态导入不会仅因其所在位置而受阻。动态导入调用和运行期目标解析不属于直接声明检查。
 
 `from __future__ import ...` 由专用语法节点识别，作为标准库编译器指令单独计数并与普通导入隔开分组，
 不要求额外登记分类，不与普通导入比较顺序；此处不检查全部编译器指令合法性或特性版本。

@@ -134,7 +134,7 @@ pub fn calculate_velocity(distance_m: f64) -> f64 { distance_m }
     }));
 }
 
-/// 验证安全函数的 Safety 禁令不依赖公开层级且不误读代码示例
+/// 检查安全函数的 `Safety` 标题禁令
 #[test]
 fn rust_safe_internal_documentation_rejects_real_safety_sections() {
     let source = "/// 计算数值\n///\n/// # Safety\n/// - 调用条件\nfn calculate_velocity() {}\n";
@@ -167,7 +167,7 @@ fn rust_safe_internal_documentation_rejects_real_safety_sections() {
     }
 }
 
-/// 验证安全禁令和必要安全契约共享真实标题位置但保留完整正文约束
+/// 区分安全章节标题与代码示例
 #[test]
 fn rust_safety_obligations_use_real_markdown_headings() {
     for (body, unsafe_complete, real_safety) in [
@@ -226,7 +226,7 @@ fn rust_safety_obligations_use_real_markdown_headings() {
     }
 }
 
-/// 验证 Rust 安全文档与 Python 模块文档的问题分别记录
+/// 区分 Rust 安全文档与 Python 模块文档问题
 #[test]
 fn unsafe_rust_and_python_module_docstrings_keep_distinct_hard_evidence() {
     let unsafe_rust = (VALID_RUST).replacen(
@@ -279,7 +279,7 @@ fn rust_native_panics_role_stays_optional_and_clean() {
     );
 }
 
-/// 验证 Rust 具名可变参数可通过检查，匿名参数仍不完整
+/// 对比具名和匿名可变参数的文档要求
 #[test]
 fn rust_named_variadic_signature_cleans_with_safety_role() {
     let named = concat!(

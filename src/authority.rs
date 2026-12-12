@@ -12,53 +12,53 @@ use std::collections::BTreeSet;
 use std::fmt;
 use std::fs;
 use std::path::Path;
-/// 表示一份内存中的 Authority 文档
+/// 指定唯一的 `authority.json` 文档
 #[derive(Clone, Copy, Debug)]
 pub struct AuthorityDocument<'document> {
-    /// Authority 集合内的相对路径
+    /// 固定路径 `authority.json`
     pub relative_path: &'document str,
-    /// Authority 文档的原始字节
+    /// 项目事实的 JSON 字节
     pub bytes: &'document [u8],
 }
-/// 指定 Authority 的读取来源
+/// 从目录或内存读取 `authority.json`
 #[derive(Clone, Copy, Debug)]
 pub enum AuthorityInput<'authority> {
-    /// 从目录读取 Authority
+    /// 包含 `authority.json` 的目录
     Directory(&'authority Path),
-    /// 从调用方提供的内存文档读取 Authority
+    /// 单份 `authority.json` 文档
     Documents(&'authority [AuthorityDocument<'authority>]),
 }
-/// 表示 Authority 编译前拒绝的原因
+/// 标明未通过校验的输入
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ReviewRejection {
     code: &'static str,
     message: String,
 }
 impl ReviewRejection {
-    /// 根据错误代码和说明创建拒绝结果
+    /// 创建拒绝结果
     pub(crate) fn new(code: &'static str, message: impl Into<String>) -> Self {
         Self {
             code,
             message: message.into(),
         }
     }
-    /// 返回稳定的拒绝代码
+    /// 获取拒绝代码
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 拒绝代码
+    /// - `authority` 或 `request` 系列代码
     /// # Errors
     /// - 无
     pub fn code(&self) -> &str {
         self.code
     }
-    /// 返回便于人工理解的拒绝说明
+    /// 读取拒绝原因
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 拒绝说明
+    /// - 输入错误详情
     /// # Errors
     /// - 无
     pub fn message(&self) -> &str {
@@ -66,33 +66,55 @@ impl ReviewRejection {
     }
 }
 impl fmt::Display for ReviewRejection {
-    /// 将拒绝原因写入格式化器
+    /// 格式化拒绝原因
     ///
     /// # Arguments
-    /// - formatter：格式化输出目标
+    /// - formatter： 输出目标
     /// # Returns
-    /// - 格式化结果
+    /// - 写入成功时返回 `Ok`
     /// # Errors
-    /// - 写入格式化器失败时返回错误
+    /// - 写入失败时返回 `fmt::Error`
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(formatter, "{}: {}", self.code, self.message)
     }
 }
 impl std::error::Error for ReviewRejection {}
-/// 提供已编译 Authority 驱动的一次性审查入口
+/// 复用已编译的项目事实，事实变更后重新编译
+///
+/// 读取无效 UTF-8 触发的审查问题
+///
+/// ```rust
+/// use csu::{AuthorityDocument, AuthorityInput, Disposition, DocumentSet};
+/// use csu::{ReviewInput, SourceDocument, WorkspaceReviewer};
+///
+/// let facts = AuthorityDocument {
+///     relative_path: "authority.json",
+///     bytes: br#"{"schema_version":4}"#,
+/// };
+/// let reviewer = WorkspaceReviewer::compile(AuthorityInput::Documents(&[facts]))?;
+/// let source = SourceDocument { relative_path: "sample.py", bytes: b"\xff" };
+/// let result = reviewer.review(ReviewInput::Documents(DocumentSet {
+///     revision: "draft",
+///     documents: &[source],
+/// }));
+/// assert_eq!(result.disposition(), Disposition::Incomplete);
+/// let csu::ReviewTerminal::Sealed(review) = result else { unreachable!() };
+/// assert_eq!(review.findings()[0].rule(), "source.parseability");
+/// # Ok::<(), csu::ReviewRejection>(())
+/// ```
 #[derive(Clone, Debug)]
 pub struct WorkspaceReviewer {
     pub(crate) authority: CompiledAuthority,
 }
 impl WorkspaceReviewer {
-    /// 编译并验证 Authority
+    /// 编译项目事实
     ///
     /// # Arguments
-    /// - input： Authority 的读取来源
+    /// - input： 项目事实目录或内存文档集
     /// # Returns
-    /// - 可执行审查的 Reviewer
+    /// - 可复用的审查器
     /// # Errors
-    /// - Authority 缺失、不可读或不满足冻结契约时返回拒绝原因
+    /// - 输入缺失、不可读、格式错误或事实冲突时返回 [ReviewRejection]
     pub fn compile(
         input: AuthorityInput<'_>,
     ) -> Result<Self, ReviewRejection> {
@@ -143,19 +165,19 @@ impl WorkspaceReviewer {
         let authority = CompiledAuthority::compile(bundle)?;
         Ok(Self { authority })
     }
-    /// 对输入快照执行一次完整审查
+    /// 审查指定范围
     ///
     /// # Arguments
-    /// - input： 待审查的工作区或内存文档快照
+    /// - input： 工作区根目录或带版本标识的文档集
     /// # Returns
-    /// - 已封存或带错误的终态
+    /// - 拒绝、执行失败或封存结果
     /// # Errors
     /// - 无
     pub fn review(&self, input: ReviewInput<'_>) -> ReviewTerminal {
         review::review(&self.authority, input)
     }
 }
-/// 确认内存输入只包含一份 authority.json
+/// 核对内存文档的数量和文件名
 fn select_authority_document<'document>(
     documents: &'document [AuthorityDocument<'document>],
 ) -> Result<&'document AuthorityDocument<'document>, ReviewRejection> {
@@ -208,7 +230,7 @@ pub(crate) enum RuleOperator {
     DocumentationParenthesized,
 }
 impl RuleOperator {
-    /// 返回操作符对应的完整规则条目
+    /// 查询操作符对应的规则
     pub(crate) fn law(self) -> &'static RuleLaw {
         STANDARD_LAW
             .rules
@@ -226,11 +248,11 @@ pub(crate) struct RuleLaw {
     pub(crate) question: Option<&'static str>,
     semantic_revision: u16,
     #[serde(skip)]
-    chapter: &'static str,
+    pub(crate) chapter: &'static str,
     #[serde(skip)]
     presentation_contract: &'static str,
     #[serde(skip)]
-    rank: u8,
+    pub(crate) rank: u8,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 enum DirectiveArgumentForm {
@@ -240,13 +262,13 @@ enum DirectiveArgumentForm {
     ColonCodes,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
-/// 注释的精确起止标记
+/// 限定注释边界
 struct DirectiveCarrier(&'static str, &'static str);
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
-/// 指令头与允许的参数格式
+/// 指定指令头与参数格式
 struct DirectiveLaw(&'static str, DirectiveArgumentForm);
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
-/// 指令代码列表允许的字符和分隔符
+/// 限定指令字符和分隔符
 struct DirectiveCodeLaw {
     separator: char,
     allow_ascii_alphanumeric: bool,
@@ -349,7 +371,7 @@ pub(crate) enum DependencyProfileLaw {
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 pub(crate) struct ProfileLaw {
     identity: &'static str,
-    /// 标识所用语法、节点种类和事实提取方法
+    /// 标识语法与事实提取方式
     pub observation_method: &'static str,
     pub(crate) documentation: DocumentationLaw,
     pub(crate) return_surface: ReturnSurfaceLaw,
@@ -358,7 +380,7 @@ pub(crate) struct ProfileLaw {
     directives: &'static [DirectiveLaw],
 }
 impl DirectiveLaw {
-    /// 精确匹配指令头及其参数格式
+    /// 匹配指令头与参数
     fn matches(self, body: &str, code_law: DirectiveCodeLaw) -> bool {
         let Self(head, arguments) = self;
         if body == head {
@@ -394,7 +416,7 @@ impl DirectiveLaw {
     }
 }
 impl ProfileLaw {
-    /// 判断完整注释是否为当前语言允许的指令
+    /// 识别允许的行末指令
     pub(crate) fn is_directive(&self, comment: &str) -> bool {
         self.directive_carriers
             .iter()
@@ -410,7 +432,7 @@ impl ProfileLaw {
                 })
             })
     }
-    /// 判断文档行是否为当前语言识别的标题
+    /// 识别文档标题
     pub(crate) fn is_documentation_heading(&self, line: &str) -> bool {
         self.documentation
             .heading_prefix
@@ -421,7 +443,7 @@ impl ProfileLaw {
                 .iter()
                 .any(|heading| line == heading.0)
     }
-    /// 按当前语言要求读取摘要行
+    /// 读取文档摘要
     pub(crate) fn documentation_summary<'line>(
         &self,
         mut lines: impl Iterator<Item = &'line str>,
@@ -435,25 +457,25 @@ impl ProfileLaw {
     }
 }
 impl NarrativeLaw {
-    /// 判断字符是否属于规定的中日韩统一表意文字范围
+    /// 识别中日韩统一表意文字
     pub(crate) fn is_cjk(&self, character: char) -> bool {
         self.cjk_ranges
             .iter()
             .any(|(start, end)| (*start..=*end).contains(&character))
     }
 }
-/// 逐项读取映射并拒绝重复原始键的访问器
+/// 检查映射键的唯一性
 struct UniqueKeyVisitor<Value>(std::marker::PhantomData<Value>);
 impl<'input, Value> serde::de::Visitor<'input> for UniqueKeyVisitor<Value>
 where
     Value: Deserialize<'input>,
 {
     type Value = BTreeMap<String, Value>;
-    /// 说明访问器要求的输入格式
+    /// 描述映射格式
     fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str("a map with unique raw keys")
     }
-    /// 逐项读取映射并在首个重复原始键处拒绝
+    /// 拒绝首个重复键
     fn visit_map<Access>(
         self,
         mut access: Access,
@@ -472,10 +494,9 @@ where
         Ok(map)
     }
 }
-/// 读取映射时拒绝完全相同的原始键
+/// 校验原始映射键
 ///
-/// 在路径归一化之前检查原始键是否重复
-/// 不允许后写覆盖，也不先转为通用 JSON 值
+/// 在路径规范化前检查重名，防止同名键覆盖原值
 fn deserialize_unique_key_map<'input, Deserializer, Value>(
     deserializer: Deserializer,
 ) -> Result<BTreeMap<String, Value>, Deserializer::Error>
@@ -488,38 +509,38 @@ where
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DependencyAuthorityInput {
-    /// 已登记的 Python 标准库名称
+    /// Python 标准库根名
     #[serde(default)]
     python_standard_library: Vec<String>,
-    /// 已登记的 Python 第三方依赖名称
+    /// Python 第三方包根名
     #[serde(default)]
     python_third_party: Vec<String>,
-    /// 已登记的 Python 项目顶层包名称
+    /// Python 项目包根名
     #[serde(default)]
     python_project_roots: Vec<String>,
-    /// Python 原始分组内的固定排序检查是否适用
+    /// Python 组内重排许可
     #[serde(default)]
     python_reorder_safe: bool,
-    /// Rust 原始分组内的固定排序检查是否适用
+    /// Rust 组内重排许可
     #[serde(default)]
     rust_reorder_safe: bool,
 }
-/// 表示一条已校验的外部协议固定名称记录
+/// 限定外部协议名称的适用范围
 #[derive(
     Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize,
 )]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ExternalFixedIdentity {
-    /// 记录所属语言，固定为 rust
+    /// 语言，固定为 `rust`
     profile: String,
-    /// 声明角色，固定为 function
+    /// 声明角色，固定为 `function`
     role: String,
-    /// 声明中直接写出的外部归属名称
+    /// 声明中的外部归属名称
     owner: String,
-    /// 被证明固定的精确拼写
+    /// 协议规定的拼写
     spelling: String,
 }
-/// 表示源码检查支持的语言
+/// 选择语法和文档规则
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 #[repr(usize)]
 pub(crate) enum SourceProfile {
@@ -537,7 +558,7 @@ pub(crate) enum SourceProfile {
     Cplusplus,
 }
 impl SourceProfile {
-    /// 返回语言的规范拼写
+    /// 获取语言标识
     pub(crate) fn key(self) -> &'static str {
         match self {
             Self::Python => "python",
@@ -547,7 +568,7 @@ impl SourceProfile {
         }
     }
 }
-/// 表示已准入的项目依赖事实
+/// 记录依赖来源和重排许可
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub(crate) struct DependencyProjectFacts {
     python_standard_library: BTreeSet<String>,
@@ -556,10 +577,9 @@ pub(crate) struct DependencyProjectFacts {
     python_reorder_safe: bool,
     rust_reorder_safe: bool,
 }
-/// 项目唯一拥有的可注册语义事实
+/// 汇总项目事实
 ///
-/// 序列化布局是身份协议：字段顺序、枚举拼写、集合顺序或省略行为的
-/// 任何改变都是协议变更，需要新的黄金摘要
+/// 保留字段顺序、枚举拼写和集合顺序，避免改变摘要
 #[derive(Clone, Debug, Serialize)]
 struct ProjectFacts {
     public_callables: BTreeMap<String, BTreeSet<String>>,
@@ -569,14 +589,14 @@ struct ProjectFacts {
     external_fixed: BTreeSet<ExternalFixedIdentity>,
     dependency: DependencyProjectFacts,
 }
-/// 完整词元的候选判定规则
+/// 判定候选词元
 #[derive(Serialize)]
 struct CandidateLaw {
     matching: &'static str,
     named_tokens: [&'static str; 24],
     single_character: bool,
 }
-/// 语义角色前缀的接纳与拒绝规则
+/// 限定语义角色前缀
 #[derive(Serialize)]
 struct PrefixLaw {
     allowed: [&'static str; 9],
@@ -601,11 +621,11 @@ struct AdmissionLaw {
     suffix_segments: QuantitySegmentLaw,
     require_unique_nonempty_suffixes: bool,
 }
-/// 共享的可执行规则与固定算法的语义修订身份
+/// 定义固定规则与算法版本
 #[derive(Serialize)]
 struct StandardLaw {
     admission: AdmissionLaw,
-    /// 项目事实准入与效应协议的修订号，不是运行期规则开关
+    /// 项目事实的接纳与适用范围版本
     project_fact_revision: u16,
     candidate: CandidateLaw,
     prefix: PrefixLaw,
@@ -614,29 +634,28 @@ struct StandardLaw {
     profiles: [ProfileLaw; 4],
     rules: [RuleLaw; 18],
 }
-/// 标准规则与项目事实的联合语义身份
+/// 绑定固定规则与项目事实
 #[derive(Serialize)]
 struct SemanticLaw<'facts> {
     standard: &'static StandardLaw,
     project: &'facts ProjectFacts,
 }
-/// 从规则和项目事实派生的单次审查索引
+/// 索引名称前缀和量值拼写
 ///
-/// 保存按长度降序排列的标记和精确量值名称表
-/// 更换索引表示不得改变语义摘要或封存摘要
+/// 索引布局不参与语义摘要计算
 #[derive(Clone, Debug)]
 struct AuthorityIndexes {
-    /// 语义角色前缀，按长度降序排列
+    /// 按长度降序排列的角色前缀
     role_prefixes: Vec<String>,
-    /// 带前导下划线的表示后缀，采用同一排序方式
+    /// 按长度降序排列的带下划线后缀
     suffix_markers: Vec<String>,
-    /// 量值名称及其带后缀拼写的精确判定表
+    /// 量值名称与后缀匹配表
     quantity_names: BTreeMap<String, QuantityNameDisposition>,
 }
 impl AuthorityIndexes {
-    /// 从项目事实和固定规则构建查询索引
+    /// 构建名称索引
     ///
-    /// 量值名称拆分冲突在读取源码前返回 authority.quantity
+    /// 拒绝拆分不唯一的量值拼写
     fn derive(facts: &ProjectFacts) -> Result<Self, ReviewRejection> {
         let representation_suffixes: BTreeSet<_> = facts
             .quantity_concepts
@@ -690,7 +709,7 @@ impl AuthorityIndexes {
         })
     }
 }
-/// 按最长优先、字典序平局排序标记集
+/// 优先匹配长标记，等长时按字典序排列
 fn ordered_markers(markers: impl Iterator<Item = String>) -> Vec<String> {
     let mut markers: Vec<String> = markers.collect();
     markers.sort_by(|left, right| {
@@ -698,43 +717,42 @@ fn ordered_markers(markers: impl Iterator<Item = String>) -> Vec<String> {
     });
     markers
 }
-/// 向审查代码统一提供已校验的 Authority 查询
+/// 共享只读的项目事实与索引
 #[derive(Clone, Debug)]
 pub(crate) struct CompiledAuthority {
-    /// 项目唯一拥有的注册事实
+    /// 已校验的项目事实
     facts: ProjectFacts,
-    /// 一次性派生的运行期索引
+    /// 名称查询索引
     indexes: AuthorityIndexes,
-    /// 不参与语义身份计算的展示关系
+    /// 展示顺序，不参与摘要计算
     presentation: PresentationPlan,
-    /// 通过 BLAKE3 derive-key 计算的规则和事实摘要
+    /// 规则与项目事实的 BLAKE3 摘要
     semantic_digest: [u8; 32],
 }
-/// 表示 quantity 拼写在精确闭表中的处置
+/// 区分量值后缀的匹配结果
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum QuantityNameDisposition {
-    /// 精确 Concept 携带该 Concept 允许的 Representation Suffix
+    /// 已登记的概念与后缀组合
     Valid,
-    /// 裸精确 Concept 缺少唯一表示后缀
+    /// 缺少表示后缀
     MissingSuffix,
-    /// 拼写携带了已声明但未被该 Concept 允许的后缀
+    /// 后缀不适用于该概念
     InvalidSuffix,
 }
-/// 表示完整词元在标识符词法法则下的处置
+/// 标记词元类别
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum TokenDisposition {
-    /// 单字符或已登记候选，需要项目负责人复核
+    /// 需负责人确认的候选词元
     Candidate,
-    /// 已登记的普通词元
+    /// 已登记词元
     Vocabulary,
-    /// 尚未登记的词元
+    /// 未登记词元
     Unknown,
 }
 impl CompiledAuthority {
-    /// 校验项目事实并生成查询索引和摘要
+    /// 编译项目事实与索引
     ///
-    /// 一次完整解构输入，新增字段遗漏时触发编译错误
-    /// 各字段必须进入语义计算、展示或显式拒绝处理
+    /// 显式解构全部字段，防止遗漏项目事实
     fn compile(bundle: AuthorityBundle) -> Result<Self, ReviewRejection> {
         let AuthorityBundle {
             schema_version,
@@ -856,7 +874,7 @@ impl CompiledAuthority {
             semantic_digest,
         })
     }
-    /// 按语言判断项目是否允许依赖重排
+    /// 查询依赖重排许可
     pub(crate) fn dependency_reorder_safe(
         &self,
         law: &DependencyProfileLaw,
@@ -872,7 +890,7 @@ impl CompiledAuthority {
             | DependencyProfileLaw::Cplusplus { .. } => false,
         }
     }
-    /// 返回 Python 顶层模块根所属的项目分类层
+    /// 查询 Python 模块来源
     pub(crate) fn python_dependency_tier(&self, key: &str) -> Option<u8> {
         if key.starts_with('.') {
             return Some(2);
@@ -887,9 +905,9 @@ impl CompiledAuthority {
         .find(|(group, _)| group.contains(root))
         .map(|(_, tier)| tier)
     }
-    /// 按语言、角色、归属和拼写精确匹配外部协议名称
+    /// 匹配外部协议名称
     ///
-    /// 直接借用各字段比较，避免为查询构造字符串键
+    /// 核对语言、角色、归属与拼写
     pub(crate) fn external_fixed_contains(
         &self,
         profile: &str,
@@ -904,7 +922,7 @@ impl CompiledAuthority {
                 && identity.spelling == spelling
         })
     }
-    /// 根据固定扩展名规则和已登记头文件事实确定语言
+    /// 确定源码语言
     pub(crate) fn source_profile(
         &self,
         extension: &str,
@@ -931,11 +949,10 @@ impl CompiledAuthority {
         };
         Ok(Some(profile))
     }
-    /// 统一判断完整词元是否为候选、已注册词元或未知词元
+    /// 判定词元类别
     ///
-    /// 原始单字符词元直接判为候选
-    /// 其他词元先统一转为小写，再查询候选表和普通词表
-    /// 与注册输入共用 str::to_lowercase，不做大小写折叠、字形或转写归一
+    /// 单字符直接列为候选
+    /// 其余词元转为小写后先查候选表，再查项目词表
     pub(crate) fn identifier_token_disposition(
         &self,
         token: &str,
@@ -959,9 +976,9 @@ impl CompiledAuthority {
         }
         TokenDisposition::Unknown
     }
-    /// 检查名称前缀和量值后缀，并提取基础名称
+    /// 校验名称前缀与量值后缀
     ///
-    /// 返回前缀是否非法、量值判定结果及去除表示后缀的名称
+    /// 返回前缀违规标记、量值判定和基础名称
     pub(crate) fn identifier_name_disposition<'name>(
         &self,
         name: &'name str,
@@ -1002,23 +1019,23 @@ impl CompiledAuthority {
         }
         (invalid_prefix, Some(quantity), base_name)
     }
-    /// 返回指定路径已登记的公开函数名称
+    /// 查询指定文件的公开函数
     pub(crate) fn public_names(
         &self,
         path: &str,
     ) -> Option<&BTreeSet<String>> {
         self.facts.public_callables.get(path)
     }
-    /// 返回规则和项目事实的语义摘要
+    /// 读取规则和事实摘要
     pub(crate) fn semantic_digest(&self) -> [u8; 32] {
         self.semantic_digest
     }
-    /// 返回章节与规则的展示关系
+    /// 获取规则展示顺序
     pub(crate) fn presentation(&self) -> &PresentationPlan {
         &self.presentation
     }
 }
-/// 根据固定扩展名规则确定语言
+/// 匹配扩展名对应的语言
 fn standard_source_profile(extension: &str) -> Option<&'static str> {
     STANDARD_LAW
         .admission
@@ -1027,7 +1044,7 @@ fn standard_source_profile(extension: &str) -> Option<&'static str> {
         .find(|(candidate, _)| *candidate == extension)
         .map(|(_, profile)| *profile)
 }
-/// 校验注册表中的完整词元并去重
+/// 校验并去重词元
 fn compile_token_facts(
     tokens: Vec<String>,
 ) -> Result<BTreeSet<String>, ReviewRejection> {
@@ -1052,9 +1069,9 @@ fn compile_token_facts(
     }
     Ok(compiled)
 }
-/// 校验并编译项目依赖事实
+/// 编译依赖事实
 ///
-/// 缺席与显式空对象含义相同；填写实际内容才启用依赖事实
+/// 省略依赖事实等同于传入空对象
 fn compile_dependency_law(
     input: Option<DependencyAuthorityInput>,
 ) -> Result<DependencyProjectFacts, ReviewRejection> {
@@ -1098,7 +1115,7 @@ fn compile_dependency_law(
     })
 }
 
-/// 用固定 Python 语法确认来源为一个原样标识符，不接纳路径或附加语句
+/// 校验 Python 模块根名，排除路径和附加语句
 fn python_dependency_root_is_valid(
     parser: &mut tree_sitter::Parser,
     name: &str,
@@ -1127,8 +1144,7 @@ fn python_dependency_root_is_valid(
                 && identifier.end_byte() == prefix.len() + name.len()
         })
 }
-/// 校验外部协议固定名称记录的适用条件和唯一性
-/// 输入类型与字段格式由反序列化检查负责
+/// 校验外部协议名称的适用范围与唯一性
 fn compile_external_fixed(
     rows: Vec<ExternalFixedIdentity>,
     law: &AdmissionLaw,
@@ -1167,7 +1183,7 @@ fn compile_external_fixed(
     Ok(compiled)
 }
 
-/// 判断函数名称是否符合结构提取支持的拼写
+/// 检查函数名拼写
 fn native_callable_spelling_is_valid(
     profile: SourceProfile,
     spelling: &str,
@@ -1197,7 +1213,7 @@ fn native_callable_spelling_is_valid(
     }
 }
 
-/// 判断 ExternalFixed callable 是否为可观察 Rust identifier
+/// 校验外部协议中的 Rust 标识符
 fn rust_callable_spelling_is_valid(spelling: &str) -> bool {
     let raw = spelling.strip_prefix("r#");
     let semantic = raw.unwrap_or(spelling);
@@ -1214,7 +1230,7 @@ fn rust_callable_spelling_is_valid(spelling: &str) -> bool {
         )
 }
 
-/// 判断 Rust trait 名称是否为路径或带单个生命周期参数的路径
+/// 识别无参数或仅带一个生命周期参数的 Rust trait 路径
 fn rust_trait_surface_is_valid(surface: &str) -> bool {
     let Some((path, generic)) = surface.split_once('<') else {
         return rust_trait_path_is_valid(surface);
@@ -1236,7 +1252,7 @@ fn rust_trait_surface_is_valid(surface: &str) -> bool {
             })
 }
 
-/// 判断 Rust trait 路径是否符合语法树提取范围
+/// 校验 Rust trait 路径
 fn rust_trait_path_is_valid(path: &str) -> bool {
     let mut segments = path.split("::");
     let Some(first) = segments.next() else {
@@ -1250,7 +1266,7 @@ fn rust_trait_path_is_valid(path: &str) -> bool {
     first_valid && segments.all(rust_callable_spelling_is_valid)
 }
 
-/// 判断 C++ 转换目标是否属于当前支持的类型拼写
+/// 识别支持的 C++ 转换目标类型
 fn cplusplus_conversion_type_is_valid(surface: &str) -> bool {
     STANDARD_LAW
         .admission
@@ -1263,7 +1279,7 @@ fn cplusplus_conversion_type_is_valid(surface: &str) -> bool {
         })
 }
 
-/// 判断拼写是否为 C/C++ 与 Rust 共享的 ASCII identifier
+/// 校验 C、C++ 和 Rust 共用的 ASCII 标识符
 fn ascii_identifier_is_valid(spelling: &str) -> bool {
     let mut characters = spelling.chars();
     characters.next().is_some_and(|character| {
@@ -1271,7 +1287,7 @@ fn ascii_identifier_is_valid(spelling: &str) -> bool {
     }) && characters
         .all(|character| character.is_ascii_alphanumeric() || character == '_')
 }
-/// 判断函数名称是否为当前语言的固定关键字
+/// 识别与关键字重名的函数
 pub(crate) fn callable_is_reserved(
     profile: SourceProfile,
     spelling: &str,
@@ -1287,7 +1303,7 @@ pub(crate) fn callable_is_reserved(
                 .any(|value| value == spelling)
         })
 }
-/// 校验原始 quantity 行后构造唯一的规范 Project Facts
+/// 构建量值后缀表
 fn compile_quantity_facts(
     concepts: BTreeMap<String, Vec<String>>,
     law: &AdmissionLaw,
@@ -1313,7 +1329,7 @@ fn compile_quantity_facts(
         .collect())
 }
 
-/// 判断量值名称或后缀是否采用 ASCII 小写下划线形式
+/// 校验量值名称与后缀的小写下划线格式
 fn quantity_spelling_is_valid(
     spelling: &str,
     law: QuantitySegmentLaw,
@@ -1785,7 +1801,7 @@ const STANDARD_LAW: StandardLaw = StandardLaw {
         },
     ],
 };
-/// 构造不可由项目覆写的章节展示关系
+/// 构建固定的章节顺序
 fn standard_presentation() -> PresentationPlan {
     let mut rules: Vec<_> = STANDARD_LAW.rules.iter().collect();
     rules.sort_by_key(|rule| rule.rank);
@@ -1818,10 +1834,10 @@ fn standard_presentation() -> PresentationPlan {
     PresentationPlan { chapters }
 }
 
-/// 计算标准规则和项目事实的语义摘要
+/// 计算规则与项目事实的语义摘要
 ///
-/// 序列化布局本身是身份协议：字节直接喂给 BLAKE3 derive-key 模式，
-/// 不附加手工前缀；序列化失败返回 authority.identity
+/// 直接哈希序列化字节，不添加前缀
+/// 序列化失败时返回 `authority.identity`
 fn law_digest(facts: &ProjectFacts) -> Result<[u8; 32], ReviewRejection> {
     let law = SemanticLaw {
         standard: &STANDARD_LAW,
@@ -1839,14 +1855,11 @@ fn law_digest(facts: &ProjectFacts) -> Result<[u8; 32], ReviewRejection> {
     hasher.update(&bytes);
     Ok(*hasher.finalize().as_bytes())
 }
-/// 统一将完整词元转为小写
-///
-/// 准入与观察两侧共用本函数；它是 Rust 的 str::to_lowercase，
-/// 不是大小写折叠，也不做字形、兼容性或转写归一
+/// 统一登记和查询时的词元大小写
 fn lowercase_token(token: &str) -> String {
     token.to_lowercase()
 }
-/// 返回指定语言的源码观察和文档规则
+/// 查询语言规则
 pub(crate) fn profile_law(language: &str) -> &'static ProfileLaw {
     STANDARD_LAW
         .profiles
@@ -1854,11 +1867,11 @@ pub(crate) fn profile_law(language: &str) -> &'static ProfileLaw {
         .find(|profile| profile.identity == language)
         .expect("captured source has one supported Profile")
 }
-/// 返回四语言共享的叙述区规则
+/// 获取共用的正文规则
 pub(crate) fn narrative_law() -> &'static NarrativeLaw {
     &STANDARD_LAW.narrative
 }
-/// 统一相对路径分隔符并拒绝非法路径
+/// 校验并规范化相对路径
 pub(crate) fn normalize_relative_path(
     path: &str,
 ) -> Result<String, ReviewRejection> {

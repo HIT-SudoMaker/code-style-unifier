@@ -3,8 +3,8 @@
 Declare source contracts. Audit captured source.
 
 CSU is a native reviewer and optional agent skill for Python, Rust, C and C++ source.
-The reviewer turns one captured scope into a sealed CSU Terminal; the skill preserves
-and interprets that result. Target source remains `READ_ONLY` during review.
+The reviewer returns one CSU Terminal per request. The skill preserves and
+interprets the result. Target source remains `READ_ONLY` during review.
 
 ## Why CSU exists
 
@@ -42,7 +42,8 @@ preservation and interpretation. Repair and Project Fact registration use the
 
 ## Federates with design and review
 
-CSU is a sibling lane, not a replacement workflow.
+CSU checks whether `distance_m` uses a registered suffix for distance.
+SSRE2 asks what evidence shows that the value is expressed in metres.
 
 | Lane | Owns |
 |---|---|
@@ -51,9 +52,8 @@ CSU is a sibling lane, not a replacement workflow.
 | [SSRE2](https://github.com/HIT-SudoMaker/ssre2-skills) | Scientific meaning, supported regimes, correspondence and challenging evidence |
 | CSU | Fixed source-contract judgments over directly observed declarations |
 
-After source identity and inspection coverage align, a Sibling Reference may carry
-located facts across the federated seam. Judgments remain with their owner: CSU Clean
-supplies no scientific proof, and an SSRE2 verdict supplies no CSU compliance result.
+When source identity and inspection coverage match, a Sibling Reference can share
+located facts. CSU and SSRE2 draw their conclusions independently.
 
 ## Installation
 
@@ -97,6 +97,9 @@ In Claude Code, invoke `/csu-review`. A complete Authority example and scope-pat
 explanation are in the [usage guide](docs/usage.md). Existing results can also be
 interpreted without rescanning their source.
 
+The [optional Python host](.agents/skills/csu-review/references/contract.md#optional-host-for-one-project)
+combines pending saves, flags stale results and records each review in `.csu/runs/`.
+
 ## The CSU model
 
 | Concept | Role |
@@ -105,8 +108,8 @@ interpreted without rescanning their source.
 | Source Facts | Describe captured bytes, declarations and direct structural relationships |
 | Project Facts | Supply typed, owner-confirmed knowledge within fixed effect limits |
 | Coverage | Records what completed and what lacks the facts needed for judgment |
-| Seal | Identifies the source scope and semantic evidence of a completed review run |
-| CSU Terminal | Owns the sealed result, disposition, findings, blocked families and presentation |
+| Seal | Identifies the captured scope and review evidence, even when coverage is incomplete |
+| CSU Terminal | Reports a rejected request, a failed review or a sealed result |
 
 The [design](docs/design.md) explains these boundaries; the
 [technical reference](docs/technical.md) connects the model to the implementation.
@@ -142,13 +145,16 @@ CSU version. Input and output contracts are specified in the technical reference
 
 ## Development
 
-From the source checkout:
+Run the Rust checks from the source checkout.
 
 ```bash
 cargo fmt --all -- --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
+
+See the [test guide](https://github.com/HIT-SudoMaker/code-style-unifier/blob/main/tests/README.md#运行)
+for CSU self-review and Python host tests.
 
 Formatting, lint, tests, CSU self-review, parser admission, frozen-corpus measurement
 and candidate binding establish different properties. None substitutes for another,

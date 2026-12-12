@@ -103,13 +103,13 @@
       }
     ],
     "grammars": {
-      "cargo_lock_sha256": "4b6b375e8f098d4f2c7135d6281dcae067a99ef2011c83e9224e165caf123744",
+      "cargo_lock_sha256": "d7abdd478a4e1633c70e7a5ab317938d216577ade4bd29c11531a4fc9564bf86",
       "python": "tree-sitter-python@0.25.0+direct-source-facts-v3",
       "rust": "tree-sitter-rust@0.24.2+direct-source-facts-v3",
       "c": "tree-sitter-c@0.24.2+direct-source-facts-v3",
       "cpp": "tree-sitter-cpp@8b5b49eb+direct-source-facts-v3"
     },
-    "executable_sha256": "ca1272d519a0b4115c2ad16c03fc86d083abe28a5691ce595340e5f503218ff8",
+    "executable_sha256": "90b3e9ba9b8ba457c63b6cc18f38d6cd98ad07075949f901b04b67bdc08cb1fe",
     "authority_sha256": "b7be6331cefaf06e9638fcb6df580ec9feab0e3768df53f093a1556255c53a5c",
     "authority_schema_version": 4,
     "ambiguous_header_facts": 315,
@@ -3519,13 +3519,13 @@
   "repeated_runs": [
     {
       "exit_code": 2,
-      "projection_sha256": "3ea07e7caf2fd29de69dddd507e458dbcedea390a310bab910310d2905f937ef",
+      "projection_sha256": "9d98d911b83cd3f991082974b283e469f6a185f9587807ad1e678fbd3436fc47",
       "inventory_sha256": "1a4753726ebe7e14aceb5018065150764d6d163ecb1a540384e1468d1556d848",
       "counts_sha256": "27389c17ed52c79c45f3a0f5a69cfc63afd5771b349816d49bcf66a0f04ad581"
     },
     {
       "exit_code": 2,
-      "projection_sha256": "3ea07e7caf2fd29de69dddd507e458dbcedea390a310bab910310d2905f937ef",
+      "projection_sha256": "9d98d911b83cd3f991082974b283e469f6a185f9587807ad1e678fbd3436fc47",
       "inventory_sha256": "1a4753726ebe7e14aceb5018065150764d6d163ecb1a540384e1468d1556d848",
       "counts_sha256": "27389c17ed52c79c45f3a0f5a69cfc63afd5771b349816d49bcf66a0f04ad581"
     }

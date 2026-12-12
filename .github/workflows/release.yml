@@ -61,12 +61,15 @@ jobs:
       - name: Build
         run: cargo build --locked --release
 
-      - name: Smoke check
+      - name: Check the release binary and review host
         shell: pwsh
         run: |
-          $binary = if ("${{ matrix.target }}".StartsWith("windows-")) { "target/release/csu.exe" } else { "target/release/csu" }
-          & $binary --version
+          $env:CSU_EXECUTABLE = if ($IsWindows) { "target/release/csu.exe" } else { "target/release/csu" }
+          & $env:CSU_EXECUTABLE --version
           if ($LASTEXITCODE -ne 0) { throw "release binary smoke check failed" }
+          $interpreter = if ($IsWindows) { "python" } else { "python3" }
+          & $interpreter -B -X utf8 verification/test_review_host.py -v
+          if ($LASTEXITCODE -ne 0) { throw "review host tests failed" }
 
       - name: Package
         shell: pwsh

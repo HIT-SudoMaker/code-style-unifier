@@ -158,7 +158,7 @@
       "path": "parser-admission.json",
       "schema_version": 1,
       "exclusions": 372,
-      "sha256": "5f9420ffe4bb8c2da653d7105c6398fa2ddfbd8539ceefecf2d78f4c3170b4ac"
+      "sha256": "aad747dfb8df4bc5c9c9b225012e66f4716d849e87b779065a82c742895ccda4"
     },
     "repeated_runs": 2
   },
@@ -224,7 +224,7 @@
     },
     "verifier": {
       "path": "verify-inputs.ps1",
-      "sha256": "0ea81ecfd6cac4ed940df8567f5260730d16c238b08b0956c36dd6b7f3d6028c"
+      "sha256": "7aec8364e6a1b69dcde0a42dcccfb5c6f79cde6b47dbce1ef7827d0edf249f6e"
     },
     "environment": {
       "os_description": "Microsoft Windows 10.0.26200",
@@ -263,6 +263,6 @@
     "expected_diagnostic_incomplete": true
   },
   "grammars": {
-    "cargo_lock_sha256": "4b6b375e8f098d4f2c7135d6281dcae067a99ef2011c83e9224e165caf123744"
+    "cargo_lock_sha256": "d7abdd478a4e1633c70e7a5ab317938d216577ade4bd29c11531a4fc9564bf86"
   }
 }

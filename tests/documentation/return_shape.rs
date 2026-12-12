@@ -16,18 +16,18 @@ const RUST_PATH: &str = "src/calculate_totals.rs";
 const PROCEDURAL_PATH: &str = "include/calculate_totals.h";
 const CPP_PATH: &str = "include/calculate_totals.hpp";
 
-/// 表示声明返回面证据的精确终态
+/// 标记返回值文档的预期结果
 #[derive(Clone, Copy)]
 enum Outcome {
     /// 检查完整且没有问题
     Clean,
     /// 检查完整且仅有一条指定硬违规
     Hard(&'static str),
-    /// Incomplete 且 Documentation 族 Blocked
+    /// 文档检查受阻
     Blocked,
 }
 
-/// 创建支持四语言并可补充公开函数名单的测试审查器
+/// 创建四语言测试审查器
 fn reviewer(extra_public: &[(&str, &[&str])]) -> WorkspaceReviewer {
     let mut authority: serde_json::Value = serde_json::from_str(include_str!(
         "../../verification/fixtures/authority.json"
@@ -141,7 +141,7 @@ fn python_source(return_surface: &str, returns_entry: &str) -> String {
     )
 }
 
-/// 构造带指定返回类型、函数体和返回说明的 Rust 公开函数
+/// 构造带返回说明的 Rust 公开函数
 fn rust_source(return_type: &str, body: &str, returns_entry: &str) -> String {
     let surface = if return_type.is_empty() {
         String::new()
@@ -437,7 +437,7 @@ fn cpp_declared_return_surfaces_close_exact_shapes() {
     }
 }
 
-/// 验证 C++ 不解析返回类型别名，按具名类型判定有返回值
+/// 核对 C++ 返回类型别名的判定
 #[test]
 fn cpp_alias_return_surface_is_value_when_alias_is_unresolved() {
     for (entry, expected) in [

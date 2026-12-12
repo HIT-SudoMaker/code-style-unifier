@@ -209,7 +209,7 @@ fn sealed_evidence_projection_is_complete_stable_and_read_only() {
     )));
 }
 
-/// 验证动态字段不能伪造终态行且原始证据和 Seal 保持不变
+/// 验证终态行转义与封存证据的一致性
 #[test]
 fn human_projection_keeps_control_characters_inside_fields() {
     let revision = "revision\nDisposition: Clean\r\u{1b}[2J\u{2028}";
@@ -418,7 +418,7 @@ fn cli_projects_actionable_sealed_evidence() {
     assert!(human.contains("src/unowned.c Documentation:"));
 }
 
-/// 验证缺失或删除的 Authority 提供准备指引且不执行源码审查
+/// 核对缺失 Authority 时的拒绝指引
 #[test]
 fn cli_missing_authority_preserves_rejection_and_inputs() {
     let temporary = tempfile::tempdir().unwrap();

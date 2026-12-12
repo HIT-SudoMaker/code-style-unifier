@@ -1,11 +1,11 @@
 {
   "schema_version": 5,
-  "recorded_at_utc": "2026-09-07T11:25:11.0607723+00:00",
-  "executable_sha256": "d8ccaa93e1a02b756e48cdb6db4e4cf05160448095a9dfac5699057aff74521c",
-  "cargo_lock_sha256": "c870cc2e1f44d972ded9a6d3deb5197df227b2a678a66149b670550c53871bc3",
+  "recorded_at_utc": "2026-12-12T11:13:47.6648405+00:00",
+  "executable_sha256": "90b3e9ba9b8ba457c63b6cc18f38d6cd98ad07075949f901b04b67bdc08cb1fe",
+  "cargo_lock_sha256": "d7abdd478a4e1633c70e7a5ab317938d216577ade4bd29c11531a4fc9564bf86",
   "runner_identity": "win11-26200-ryzen9-9900x-96g-nvme-rust-1.96.0",
-  "runner_script_sha256": "569c8f8dc8599327fd5749cbbd7766a139b9b28c98aa6ce8d66bc566125e786c",
-  "verifier_script_sha256": "dc7f94c1011461659c6e20a6f608ba97e16a0db9460c4fb14950b731c057627d",
+  "runner_script_sha256": "51aa2ddc154a19658b1814b61bbb3bbdcb8dcd60a4f52e644c1ca7322318e732",
+  "verifier_script_sha256": "7aec8364e6a1b69dcde0a42dcccfb5c6f79cde6b47dbce1ef7827d0edf249f6e",
   "runner_environment": {
     "os_description": "Microsoft Windows 10.0.26200",
     "os_architecture": "X64",
@@ -27,39 +27,39 @@
     "active_power_plan_guid": "381b4222-f694-41f0-9685-ff5bb260df2e"
   },
   "authority_sha256": "78ad91b75394ef27d626c2fda1f0377b7244350a72bb6840ccba6d32340d1425",
-  "workspace": "E:\\Year2026_Project_CSU\\code\\target\\reviews\\deep-20260907-163000\\corpus",
+  "workspace": "E:\\Year2026_Project_CSU\\code\\target\\csu-audit-20261212T0825\\corpus",
   "corpus_files": 617,
   "corpus_physical_lines": 200000.0,
   "corpus_digest": "fdcfa14e65efc32bc25587efe9ee6a6aa5453ba2e3eeb8b4a2b4ead5f8441703",
   "inventory_sha256": "b4d11370ba223527523a1bff366164f23562377940c9c5dd6007a65ffe1afe54",
-  "benchmark_manifest_sha256": "a854d92742f72627abdad8a9bc8a0d1c11bee522c855cf446afa5bdbce81af68",
-  "measured_candidate_sha256": "e3bf8f6bd4bdc214da6cf8bb392aa5cd1eff3412b307bbf2a8ec9a4871deb2c2",
-  "premeasurement_full_patch_sha256": "7d42c6b75a24ac95fa90a29102bd0952519f4d87dfcdaf13bee367c13c4fe3a3",
+  "benchmark_manifest_sha256": "82f1abe798525791dba935d5ecbc971f01ceee9cc37cc2c222bdf3c46f2dfca9",
+  "measured_candidate_sha256": "a63adab5f7740232f253d4a893de8b4696bc9aabd2bd67e452e035c24e82dde4",
+  "premeasurement_full_patch_sha256": "bfaf8870370122900b6394cdb0ef3fa984aeb408790cdc7261554d9972500b2e",
   "runs": 30,
   "warmup_runs": 1,
   "peak_working_set_method": "win32_process_memory_counters_lifetime_peak_bytes",
   "p95_method": "nearest_rank_ceiling_0.95_times_n",
-  "p95_elapsed_ms": 1425.0912,
+  "p95_elapsed_ms": 503.0353,
   "p95_optimization_target_met": true,
-  "maximum_peak_working_set_bytes": 82567168.0,
+  "maximum_peak_working_set_bytes": 74911744.0,
   "deterministic_projection": true,
   "diagnostic_incomplete": true,
   "projection_digests": [
-    "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2"
+    "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0"
   ],
   "semantic_summary_digests": [
-    "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+    "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
   ],
   "review_summary": {
     "terminal": "sealed",
     "disposition": "incomplete",
     "completion": "incomplete",
     "scope_kind": "workspace",
-    "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+    "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
     "finding_summary": {
-      "total": 63012,
-      "hard_violation": 17992,
-      "review_required": 45020
+      "total": 71908,
+      "hard_violation": 24662,
+      "review_required": 47246
     },
     "finding_rule_summary": [
       {
@@ -79,6 +79,11 @@
       },
       {
         "grade": "hard_violation",
+        "rule": "documentation.punctuation",
+        "count": 1517
+      },
+      {
+        "grade": "hard_violation",
         "rule": "documentation.summary",
         "count": 1436
       },
@@ -94,8 +99,18 @@
       },
       {
         "grade": "hard_violation",
+        "rule": "source.comment_punctuation",
+        "count": 5153
+      },
+      {
+        "grade": "hard_violation",
         "rule": "source.trailing_comment",
         "count": 1292
+      },
+      {
+        "grade": "review_required",
+        "rule": "documentation.parentheses",
+        "count": 472
       },
       {
         "grade": "review_required",
@@ -106,9 +121,14 @@
         "grade": "review_required",
         "rule": "identifier.unknown_token",
         "count": 39983
+      },
+      {
+        "grade": "review_required",
+        "rule": "source.comment_parentheses",
+        "count": 1754
       }
     ],
-    "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+    "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
     "blocked_families": 759,
     "blocked_family_summary": [
       {
@@ -127,16 +147,16 @@
       "byte_sweeps": 617,
       "structural_parses": 617
     },
-    "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+    "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
   },
   "measurements": [
     {
       "run": 1,
-      "elapsed_ms": 1341.6313,
-      "peak_working_set_bytes": 82563072,
+      "elapsed_ms": 510.2632,
+      "peak_working_set_bytes": 74833920,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -144,11 +164,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -168,6 +188,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -183,8 +208,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -195,9 +230,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -216,16 +256,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 2,
-      "elapsed_ms": 1365.234,
-      "peak_working_set_bytes": 82522112,
+      "elapsed_ms": 482.4037,
+      "peak_working_set_bytes": 74420224,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -233,11 +273,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -257,6 +297,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -272,8 +317,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -284,9 +339,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -305,16 +365,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 3,
-      "elapsed_ms": 1359.5105,
-      "peak_working_set_bytes": 82489344,
+      "elapsed_ms": 496.7078,
+      "peak_working_set_bytes": 74641408,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -322,11 +382,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -346,6 +406,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -361,8 +426,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -373,9 +448,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -394,16 +474,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 4,
-      "elapsed_ms": 1341.5851,
-      "peak_working_set_bytes": 82464768,
+      "elapsed_ms": 484.3513,
+      "peak_working_set_bytes": 74256384,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -411,11 +491,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -435,6 +515,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -450,8 +535,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -462,9 +557,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -483,16 +583,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 5,
-      "elapsed_ms": 1381.9161,
-      "peak_working_set_bytes": 82530304,
+      "elapsed_ms": 481.3319,
+      "peak_working_set_bytes": 73392128,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -500,11 +600,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -524,6 +624,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -539,8 +644,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -551,9 +666,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -572,16 +692,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 6,
-      "elapsed_ms": 1342.7039,
-      "peak_working_set_bytes": 82554880,
+      "elapsed_ms": 479.9741,
+      "peak_working_set_bytes": 73953280,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -589,11 +709,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -613,6 +733,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -628,8 +753,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -640,9 +775,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -661,16 +801,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 7,
-      "elapsed_ms": 1394.5651,
-      "peak_working_set_bytes": 82481152,
+      "elapsed_ms": 488.4169,
+      "peak_working_set_bytes": 73633792,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -678,11 +818,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -702,6 +842,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -717,8 +862,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -729,9 +884,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -750,16 +910,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 8,
-      "elapsed_ms": 1503.216,
-      "peak_working_set_bytes": 82542592,
+      "elapsed_ms": 476.8364,
+      "peak_working_set_bytes": 73003008,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -767,11 +927,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -791,6 +951,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -806,8 +971,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -818,9 +993,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -839,16 +1019,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 9,
-      "elapsed_ms": 1355.1209,
-      "peak_working_set_bytes": 82460672,
+      "elapsed_ms": 484.0628,
+      "peak_working_set_bytes": 74383360,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -856,11 +1036,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -880,6 +1060,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -895,8 +1080,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -907,9 +1102,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -928,16 +1128,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 10,
-      "elapsed_ms": 1346.3111,
-      "peak_working_set_bytes": 82485248,
+      "elapsed_ms": 492.1661,
+      "peak_working_set_bytes": 72769536,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -945,11 +1145,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -969,6 +1169,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -984,8 +1189,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -996,9 +1211,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1017,16 +1237,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 11,
-      "elapsed_ms": 1383.3602,
-      "peak_working_set_bytes": 82530304,
+      "elapsed_ms": 487.4353,
+      "peak_working_set_bytes": 74403840,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -1034,11 +1254,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -1058,6 +1278,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -1073,8 +1298,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -1085,9 +1320,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1106,16 +1346,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 12,
-      "elapsed_ms": 1354.2046,
-      "peak_working_set_bytes": 82538496,
+      "elapsed_ms": 490.7117,
+      "peak_working_set_bytes": 74747904,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -1123,11 +1363,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -1147,6 +1387,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -1162,8 +1407,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -1174,9 +1429,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1195,16 +1455,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 13,
-      "elapsed_ms": 1369.518,
-      "peak_working_set_bytes": 82554880,
+      "elapsed_ms": 471.3346,
+      "peak_working_set_bytes": 73207808,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -1212,11 +1472,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -1236,6 +1496,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -1251,8 +1516,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -1263,9 +1538,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1284,16 +1564,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 14,
-      "elapsed_ms": 1350.5593,
-      "peak_working_set_bytes": 82481152,
+      "elapsed_ms": 481.6084,
+      "peak_working_set_bytes": 73486336,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -1301,11 +1581,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -1325,6 +1605,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -1340,8 +1625,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -1352,9 +1647,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1373,16 +1673,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 15,
-      "elapsed_ms": 1350.6193,
-      "peak_working_set_bytes": 82546688,
+      "elapsed_ms": 484.4085,
+      "peak_working_set_bytes": 73060352,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -1390,11 +1690,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -1414,6 +1714,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -1429,8 +1734,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -1441,9 +1756,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1462,16 +1782,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 16,
-      "elapsed_ms": 1341.004,
-      "peak_working_set_bytes": 82518016,
+      "elapsed_ms": 489.9105,
+      "peak_working_set_bytes": 73854976,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -1479,11 +1799,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -1503,6 +1823,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -1518,8 +1843,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -1530,9 +1865,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1551,16 +1891,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 17,
-      "elapsed_ms": 1355.118,
-      "peak_working_set_bytes": 82518016,
+      "elapsed_ms": 474.0377,
+      "peak_working_set_bytes": 74117120,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -1568,11 +1908,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -1592,6 +1932,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -1607,8 +1952,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -1619,9 +1974,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1640,16 +2000,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 18,
-      "elapsed_ms": 1416.1871,
-      "peak_working_set_bytes": 82563072,
+      "elapsed_ms": 484.2105,
+      "peak_working_set_bytes": 73904128,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -1657,11 +2017,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -1681,6 +2041,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -1696,8 +2061,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -1708,9 +2083,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1729,16 +2109,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 19,
-      "elapsed_ms": 1415.3504,
-      "peak_working_set_bytes": 82522112,
+      "elapsed_ms": 488.6075,
+      "peak_working_set_bytes": 74489856,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -1746,11 +2126,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -1770,6 +2150,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -1785,8 +2170,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -1797,9 +2192,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1818,16 +2218,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 20,
-      "elapsed_ms": 1365.1117,
-      "peak_working_set_bytes": 82509824,
+      "elapsed_ms": 487.6558,
+      "peak_working_set_bytes": 73965568,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -1835,11 +2235,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -1859,6 +2259,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -1874,8 +2279,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -1886,9 +2301,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1907,16 +2327,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 21,
-      "elapsed_ms": 1356.1009,
-      "peak_working_set_bytes": 82509824,
+      "elapsed_ms": 483.0632,
+      "peak_working_set_bytes": 74002432,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -1924,11 +2344,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -1948,6 +2368,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -1963,8 +2388,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -1975,9 +2410,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -1996,16 +2436,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 22,
-      "elapsed_ms": 1350.6614,
-      "peak_working_set_bytes": 82534400,
+      "elapsed_ms": 491.7256,
+      "peak_working_set_bytes": 73052160,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -2013,11 +2453,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -2037,6 +2477,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -2052,8 +2497,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -2064,9 +2519,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -2085,16 +2545,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 23,
-      "elapsed_ms": 1349.7579,
-      "peak_working_set_bytes": 82546688,
+      "elapsed_ms": 484.1755,
+      "peak_working_set_bytes": 74240000,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -2102,11 +2562,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -2126,6 +2586,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -2141,8 +2606,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -2153,9 +2628,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -2174,16 +2654,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 24,
-      "elapsed_ms": 1372.0271,
-      "peak_working_set_bytes": 82505728,
+      "elapsed_ms": 481.2218,
+      "peak_working_set_bytes": 73031680,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -2191,11 +2671,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -2215,6 +2695,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -2230,8 +2715,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -2242,9 +2737,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -2263,16 +2763,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 25,
-      "elapsed_ms": 1347.8116,
-      "peak_working_set_bytes": 82472960,
+      "elapsed_ms": 469.118,
+      "peak_working_set_bytes": 74162176,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -2280,11 +2780,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -2304,6 +2804,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -2319,8 +2824,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -2331,9 +2846,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -2352,16 +2872,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 26,
-      "elapsed_ms": 1397.1208,
-      "peak_working_set_bytes": 82567168,
+      "elapsed_ms": 483.0971,
+      "peak_working_set_bytes": 72716288,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -2369,11 +2889,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -2393,6 +2913,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -2408,8 +2933,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -2420,9 +2955,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -2441,16 +2981,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 27,
-      "elapsed_ms": 1385.7507,
-      "peak_working_set_bytes": 82472960,
+      "elapsed_ms": 500.4928,
+      "peak_working_set_bytes": 74911744,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -2458,11 +2998,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -2482,6 +3022,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -2497,8 +3042,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -2509,9 +3064,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -2530,16 +3090,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 28,
-      "elapsed_ms": 1391.5894,
-      "peak_working_set_bytes": 82505728,
+      "elapsed_ms": 503.0353,
+      "peak_working_set_bytes": 74604544,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -2547,11 +3107,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -2571,6 +3131,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -2586,8 +3151,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -2598,9 +3173,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -2619,16 +3199,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 29,
-      "elapsed_ms": 1388.8997,
-      "peak_working_set_bytes": 82530304,
+      "elapsed_ms": 478.1741,
+      "peak_working_set_bytes": 73150464,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -2636,11 +3216,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -2660,6 +3240,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -2675,8 +3260,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -2687,9 +3282,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -2708,16 +3308,16 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     },
     {
       "run": 30,
-      "elapsed_ms": 1425.0912,
-      "peak_working_set_bytes": 82505728,
+      "elapsed_ms": 480.5452,
+      "peak_working_set_bytes": 74518528,
       "exit_code": 2,
-      "stdout_bytes": 23779750,
-      "stdout_sha256": "f3264f267b5585ce1dd2c818ffdeda4744e7a5f98172559b876d3fa22b78c1d2",
+      "stdout_bytes": 27148834,
+      "stdout_sha256": "c073ffb14a493b82a82cd3618b13c30733827766bd841e4916a66e9e75d28df0",
       "stderr_bytes": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "review_summary": {
@@ -2725,11 +3325,11 @@
         "disposition": "incomplete",
         "completion": "incomplete",
         "scope_kind": "workspace",
-        "seal": "8c64b3aa97d416a10182ea0f9d67f3e8e2daf1f6197367d9acc20fd3b050d34e",
+        "seal": "3a33ec1731ac1625796c0a76c03f482e9ed94dab5c58dc87151f2b178421dd1e",
         "finding_summary": {
-          "total": 63012,
-          "hard_violation": 17992,
-          "review_required": 45020
+          "total": 71908,
+          "hard_violation": 24662,
+          "review_required": 47246
         },
         "finding_rule_summary": [
           {
@@ -2749,6 +3349,11 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "documentation.punctuation",
+            "count": 1517
+          },
+          {
+            "grade": "hard_violation",
             "rule": "documentation.summary",
             "count": 1436
           },
@@ -2764,8 +3369,18 @@
           },
           {
             "grade": "hard_violation",
+            "rule": "source.comment_punctuation",
+            "count": 5153
+          },
+          {
+            "grade": "hard_violation",
             "rule": "source.trailing_comment",
             "count": 1292
+          },
+          {
+            "grade": "review_required",
+            "rule": "documentation.parentheses",
+            "count": 472
           },
           {
             "grade": "review_required",
@@ -2776,9 +3391,14 @@
             "grade": "review_required",
             "rule": "identifier.unknown_token",
             "count": 39983
+          },
+          {
+            "grade": "review_required",
+            "rule": "source.comment_parentheses",
+            "count": 1754
           }
         ],
-        "findings_sha256": "e67728e1778e7b7ab7889e56e2f19574794beae7a53d04d6511185a4cc2ad6f5",
+        "findings_sha256": "f94d78877789386e99a06b9736ae654ab24a8e3854b9cec7b603cfbf5e688e49",
         "blocked_families": 759,
         "blocked_family_summary": [
           {
@@ -2797,7 +3417,7 @@
           "byte_sweeps": 617,
           "structural_parses": 617
         },
-        "semantic_summary_sha256": "219cfb1c9c4a26e9c3e2b0d9ac04ab01ff52fe9d56974a786c8e9ad2930082ae"
+        "semantic_summary_sha256": "affb30058cc2943cd5425ddce8c0e55cf86e69fdf922438b37d5d77bb502228f"
       }
     }
   ],

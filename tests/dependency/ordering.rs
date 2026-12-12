@@ -8,7 +8,7 @@ use csu::ReviewTerminal;
 
 // 判断：顺序、重排授权与模块位置
 
-/// 验证未授权重排时保留 Python 和 Rust 原有顺序
+/// 核对未授权重排时的导入顺序
 #[test]
 fn reorder_disabled_preserves_python_and_rust_order() {
     let terminal = review_sources(

@@ -5,102 +5,104 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 pub(crate) const REVIEW_SCHEMA_VERSION: u32 = 4;
-/// 表示一份待审查的内存源码文档
+/// 关联相对路径与原始字节
 #[derive(Clone, Copy, Debug)]
 pub struct SourceDocument<'source> {
-    /// 文档集合内的相对路径
+    /// 文档集内的相对路径
     pub relative_path: &'source str,
-    /// 源码文档的原始字节
+    /// 原始源码字节
     pub bytes: &'source [u8],
 }
-/// 表示带稳定版本身份的内存文档集合
+/// 要求路径规范化后互不重复
 #[derive(Clone, Copy, Debug)]
 pub struct DocumentSet<'snapshot> {
-    /// 调用方提供的快照版本
+    /// 非空版本标识，参与 Seal 计算
     pub revision: &'snapshot str,
-    /// 属于该快照的源码文档
+    /// 该版本的全部文档
     pub documents: &'snapshot [SourceDocument<'snapshot>],
 }
-/// 指定源码审查的输入来源
+/// 跳过工作区内的非受管文件，拒绝含非受管文件的文档集
 #[derive(Clone, Copy, Debug)]
 pub enum ReviewInput<'review> {
-    /// 审查文件系统中的工作区
+    /// 扫描工作区
     Workspace(&'review Path),
-    /// 审查调用方提供的内存文档集合
+    /// 审查内存文档集
     Documents(DocumentSet<'review>),
 }
-/// 表示审查终态的对外处置类别
+/// 仅在检查完整且没有问题时返回 `Clean`
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Disposition {
-    /// 审查完整且未发现问题
+    /// 检查完整，无问题
     Clean,
-    /// 审查完整且存在问题
+    /// 检查完整，有问题
     Findings,
-    /// 审查未能覆盖全部必需事实族
+    /// 检查受阻，保留已发现的问题
     Incomplete,
-    /// 输入在审查开始前被拒绝
+    /// 拒绝无效输入
     Rejected,
-    /// 审查执行失败
+    /// 执行失败
     Failed,
 }
-/// 表示审查覆盖是否完整
+/// 区分检查完成与检查受阻
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 #[repr(u8)]
 pub enum Completion {
-    /// 全部必需事实族完成
+    /// 全部检查完成
     Complete = 0,
-    /// 至少一个必需事实族被阻塞
+    /// 至少一类检查受阻
     Incomplete = 1,
 }
-/// 表示审查问题的规范等级
+/// 区分硬违规和待确认项
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "snake_case")]
 #[repr(u8)]
 pub enum FindingGrade {
-    /// 必须修复的规范违反
+    /// 违反规范，必须修复
     HardViolation = 0,
-    /// 需要负责人确认的审查问题
+    /// 需负责人确认
     ReviewRequired = 1,
 }
-/// 表示一个绑定到源码声明的审查发现
+/// 分开记录观察事实和规则说明
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Finding {
-    pub(crate) rule: String,
+    pub(crate) rule: &'static str,
     pub(crate) grade: FindingGrade,
-    pub(crate) path: String,
+    pub(crate) path: std::sync::Arc<str>,
     pub(crate) line: usize,
     pub(crate) column: usize,
     pub(crate) subject: String,
     pub(crate) observation: String,
-    pub(crate) question: Option<String>,
-    pub(crate) message: String,
+    pub(crate) question: Option<&'static str>,
+    pub(crate) message: &'static str,
+    #[serde(skip)]
+    pub(crate) presentation: (u8, &'static str),
 }
 impl Finding {
-    /// 返回产生问题的规则身份
+    /// 获取规则标识
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 稳定规则身份
+    /// - 稳定的规则标识符
     /// # Errors
     /// - 无
     pub fn rule(&self) -> &str {
-        &self.rule
+        self.rule
     }
-    /// 返回问题的规范等级
+    /// 读取问题等级
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 规范等级
+    /// - 硬违规或待确认项
     /// # Errors
     /// - 无
     pub fn grade(&self) -> FindingGrade {
         self.grade
     }
-    /// 返回问题所属源码路径
+    /// 定位源文件
     ///
     /// # Arguments
     /// - 无
@@ -111,101 +113,101 @@ impl Finding {
     pub fn path(&self) -> &str {
         &self.path
     }
-    /// 返回问题所在的一基行号
+    /// 定位源码行
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 一基行号
+    /// - 从 1 开始的行号
     /// # Errors
     /// - 无
     pub fn line(&self) -> usize {
         self.line
     }
-    /// 返回问题所在的一基列号
+    /// 读取字节列号
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 一基列号
+    /// - 从 1 开始的列号，每个字节占一列
     /// # Errors
     /// - 无
     pub fn column(&self) -> usize {
         self.column
     }
-    /// 返回问题对应的声明主体
+    /// 识别检查对象
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 声明主体文本
+    /// - 名称、声明或位置标记
     /// # Errors
     /// - 无
     pub fn subject(&self) -> &str {
         &self.subject
     }
-    /// 返回与结论分离的结构观察证据
+    /// 提取触发规则的源码事实
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 审查器实际观察到的源码事实
+    /// - 该问题的观察记录
     /// # Errors
     /// - 无
     pub fn observation(&self) -> &str {
         &self.observation
     }
-    /// 返回待确认问题
+    /// 提取待确认问题
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 需要负责人回答的问题；无需确认时返回空值
+    /// - 负责人需回答的问题，硬违规返回 `None`
     /// # Errors
     /// - 无
     pub fn question(&self) -> Option<&str> {
-        self.question.as_deref()
+        self.question
     }
-    /// 返回便于人工理解的问题说明
+    /// 读取规则说明
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 问题说明
+    /// - 规则共用的提示文本
     /// # Errors
     /// - 无
     pub fn message(&self) -> &str {
-        &self.message
+        self.message
     }
 }
-/// 标识一次审查生命周期中的事实族
+/// 按类别记录数量或受阻原因
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "snake_case")]
 #[repr(u8)]
 pub enum FactFamily {
-    /// 输入捕获事实
+    /// 捕获源码
     Capture = 0,
-    /// 物理行扫描事实
+    /// 统计物理行
     PhysicalLines = 1,
-    /// 结构解析事实
+    /// 解析语法结构
     Structure = 2,
-    /// 标识符声明事实
+    /// 检查标识符
     Identifier = 3,
-    /// 文档载体与契约事实
+    /// 检查文档
     Documentation = 4,
-    /// 依赖声明事实
+    /// 检查依赖声明
     DependencyDeclaration = 5,
 }
-/// 表示单个事实族的终态
+/// 区分未发现对象与无法检查
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(tag = "state", content = "value", rename_all = "snake_case")]
 pub enum FactFamilyState {
-    /// 事实族完成并记录事实数量
+    /// 记录事实数量，允许为零
     Complete(u32),
-    /// 事实族无法可靠完成并记录原因
+    /// 记录受阻原因
     Blocked(String),
 }
-/// 表示单文件的读取失败、源码拒绝或事实提取结果
+/// 汇总单个文件的可用事实
 pub(crate) enum FamilyClosure {
     CaptureBlocked(String),
     SourceRejected {
@@ -220,7 +222,7 @@ pub(crate) enum FamilyClosure {
     },
 }
 impl FamilyClosure {
-    /// 将单一观察结果投影到指定事实族
+    /// 保留语法损坏文件的捕获和行数记录
     fn state(&self, family: FactFamily) -> FactFamilyState {
         match self {
             Self::CaptureBlocked(reason) => {
@@ -255,24 +257,24 @@ impl FamilyClosure {
         }
     }
 }
-/// 保存按文件压缩的事实覆盖账本
+/// 保留读取失败文件的记录
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct CompactCoverage {
     pub(crate) files: Vec<FileCoverage>,
 }
 impl CompactCoverage {
-    /// 返回全部文件的覆盖记录
+    /// 读取各文件的覆盖记录
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 按稳定顺序排列的文件覆盖切片
+    /// - 按规范化路径排序的记录
     /// # Errors
     /// - 无
     pub fn files(&self) -> &[FileCoverage] {
         &self.files
     }
-    /// 从唯一覆盖账本派生完成状态
+    /// 检查是否存在受阻项
     pub(crate) fn completion(&self) -> Completion {
         if self
             .files
@@ -286,14 +288,14 @@ impl CompactCoverage {
         }
     }
 }
-/// 保存单个文件的事实族覆盖状态
+/// 记录单个文件的六类检查状态
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct FileCoverage {
     pub(crate) path: String,
     pub(crate) families: [(FactFamily, FactFamilyState); 6],
 }
 impl FileCoverage {
-    /// 将单一观察路径构造为六格终态账本
+    /// 按固定顺序汇总六类状态
     pub(crate) fn close(path: String, closure: FamilyClosure) -> Self {
         let families = [
             FactFamily::Capture,
@@ -306,7 +308,7 @@ impl FileCoverage {
         .map(|family| (family, closure.state(family)));
         Self { path, families }
     }
-    /// 返回覆盖记录所属源码路径
+    /// 定位受检文件
     ///
     /// # Arguments
     /// - 无
@@ -317,12 +319,12 @@ impl FileCoverage {
     pub fn path(&self) -> &str {
         &self.path
     }
-    /// 返回该文件的事实族终态
+    /// 读取分类检查结果
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 事实族及其终态的稠密切片
+    /// - 按 `FactFamily` 顺序排列的六组类别与状态
     /// # Errors
     /// - 无
     pub fn families(&self) -> &[(FactFamily, FactFamilyState)] {
@@ -337,7 +339,7 @@ mod coverage {
     use super::FamilyClosure;
     use super::FileCoverage;
 
-    /// 验证读取失败会将所有事实类别标记为受阻
+    /// 验证读取失败会阻断全部检查
     #[test]
     fn capture_blocked_closes_all_families() {
         let file = FileCoverage::close(
@@ -354,36 +356,36 @@ mod coverage {
         );
     }
 }
-/// 记录一次审查完成的读取、物理行观察和结构解析次数
+/// 记录工作量，计数不参与 Seal 计算
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize)]
 pub struct ReviewMetrics {
-    /// 读取的源码文件数量
+    /// 成功捕获的文件数，含内存文档
     pub files_read: u64,
-    /// 完成的物理行观察次数，不含哈希、UTF-8 校验与错误定位的字节访问
+    /// 物理行扫描次数，不计哈希和 UTF-8 校验
     pub byte_sweeps: u64,
-    /// 完成的结构解析数量
+    /// 结构解析次数，跳过无效 UTF-8
     pub structural_parses: u64,
 }
-/// 表示已封存审查的输入范围身份
+/// 绑定文件清单与根路径或版本标识
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
 pub enum ReviewedScope {
-    /// 调用方提供的内存文档快照
+    /// 内存文档快照
     Documents {
-        /// 快照版本
+        /// 版本标识
         revision: String,
-        /// 快照包含的规范化相对路径
+        /// 规范化相对路径列表
         files: Vec<String>,
     },
-    /// 文件系统工作区快照
+    /// 工作区快照
     Workspace {
-        /// 工作区根路径
+        /// 规范化绝对路径
         root: String,
-        /// 快照包含的规范化相对路径
+        /// 规范化相对路径列表
         files: Vec<String>,
     },
 }
-/// 表示确定性封存的完整审查结果
+/// 核对检查完整性，见 [Self::completion]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SealedReview {
     pub(crate) scope: ReviewedScope,
@@ -395,97 +397,97 @@ pub struct SealedReview {
     pub(crate) seal: String,
     pub(crate) presentation: PresentationPlan,
 }
-/// 保存单个语言在展示章节中的证据状态
+/// 记录语言支持状态
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(tag = "state", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum PresentationCell {
     Supported { contract: String },
 }
-/// 保存展示章节及其规则和四语言证据
+/// 关联章节、规则和语言
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub(crate) struct PresentationChapter {
     pub(crate) chapter: String,
     pub(crate) rules: Vec<String>,
     pub(crate) profiles: BTreeMap<String, PresentationCell>,
 }
-/// 保存不参与语义身份计算的展示关系
+/// 保存展示顺序，不参与摘要计算
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub(crate) struct PresentationPlan {
     pub(crate) chapters: Vec<PresentationChapter>,
 }
 impl SealedReview {
-    /// 返回本次审查的输入范围身份
+    /// 获取审查范围
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 已审查范围
+    /// - 文件清单与根路径或版本标识
     /// # Errors
     /// - 无
     pub fn scope(&self) -> &ReviewedScope {
         &self.scope
     }
-    /// 返回本次审查的覆盖完成状态
+    /// 判断检查完整性
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 覆盖完成状态
+    /// - 有受阻项时返回 `Incomplete`，否则返回 `Complete`
     /// # Errors
     /// - 无
     pub fn completion(&self) -> Completion {
         self.coverage.completion()
     }
-    /// 返回本次审查的紧凑覆盖账本
+    /// 读取覆盖记录
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 紧凑覆盖账本
+    /// - 每个文件的检查计数或受阻原因
     /// # Errors
     /// - 无
     pub fn coverage(&self) -> &CompactCoverage {
         &self.coverage
     }
-    /// 返回本次审查发现的全部问题
+    /// 读取已发现的问题
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 按稳定顺序排列的问题切片
+    /// - 按等级、路径、行、列、规则和对象排序的问题列表
     /// # Errors
     /// - 无
     pub fn findings(&self) -> &[Finding] {
         &self.findings
     }
-    /// 返回本次审查的工作量指标
+    /// 读取工作量计数
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 审查工作量指标
+    /// - 捕获、行扫描和解析次数
     /// # Errors
     /// - 无
     pub fn metrics(&self) -> ReviewMetrics {
         self.metrics
     }
-    /// 返回本次审查的确定性 Seal
+    /// 获取封存摘要
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 十六进制 Seal 文本
+    /// - 十六进制 Seal，不含工作量和展示布局
     /// # Errors
     /// - 无
     pub fn seal(&self) -> &str {
         &self.seal
     }
-    /// 将封存结果编码为规范 JSON
+    /// 序列化封存结果
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 确定性 JSON 字节
+    /// - 含完整覆盖记录和工作量的 JSON 字节
     /// # Errors
     /// - 无
     pub fn canonical_bytes(&self) -> Vec<u8> {
@@ -515,60 +517,60 @@ impl SealedReview {
         .expect("sealed review is serializable")
     }
 }
-/// 表示审查开始后发生的执行失败
+/// 说明无法封存的原因
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct ReviewFailure {
     code: String,
     message: String,
 }
 impl ReviewFailure {
-    /// 根据错误代码和说明创建失败结果
+    /// 创建执行错误
     pub(crate) fn new(code: &str, message: impl Into<String>) -> Self {
         Self {
             code: code.to_owned(),
             message: message.into(),
         }
     }
-    /// 返回稳定的失败代码
+    /// 获取失败代码
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 失败代码
+    /// - 供程序匹配的错误代码
     /// # Errors
     /// - 无
     pub fn code(&self) -> &str {
         &self.code
     }
-    /// 返回便于人工理解的失败说明
+    /// 读取失败原因
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 失败说明
+    /// - 供排查的错误详情
     /// # Errors
     /// - 无
     pub fn message(&self) -> &str {
         &self.message
     }
 }
-/// 表示一次审查的唯一终态
+/// 读取审查结论，见 [Self::disposition]
 #[derive(Clone, Debug)]
 pub enum ReviewTerminal {
-    /// Authority 或请求在执行前被拒绝
+    /// 拒绝项目事实或源码请求
     Rejected(ReviewRejection),
-    /// 审查生命周期执行失败
+    /// 报告执行错误
     Failed(ReviewFailure),
-    /// 审查结果已确定性封存
+    /// 保留封存结果，允许部分检查受阻
     Sealed(SealedReview),
 }
 impl ReviewTerminal {
-    /// 将唯一终态映射为对外处置类别
+    /// 判定审查结论
     ///
     /// # Arguments
     /// - 无
     /// # Returns
-    /// - 对外处置类别
+    /// - 拒绝和失败保留原处置，封存后优先报告检查受阻
     /// # Errors
     /// - 无
     pub fn disposition(&self) -> Disposition {

@@ -1,20 +1,13 @@
-use csu::AuthorityDocument;
-use csu::AuthorityInput;
-use csu::Disposition;
-use csu::DocumentSet;
-use csu::FactFamily;
-use csu::FactFamilyState;
-use csu::ReviewInput;
-use csu::ReviewTerminal;
-use csu::SealedReview;
-use csu::SourceDocument;
-use csu::WorkspaceReviewer;
+use csu::{
+    AuthorityDocument, AuthorityInput, Disposition, DocumentSet, FactFamily,
+    FactFamilyState, ReviewInput, ReviewTerminal, SealedReview,
+    SourceDocument, WorkspaceReviewer,
+};
 
 #[path = "../review_fixture/mod.rs"]
 mod review_fixture;
 
-use review_fixture::compile_value;
-use review_fixture::review_sources;
+use review_fixture::{compile_value, review_sources};
 
 const AUTHORITY: &str =
     include_str!("../../verification/fixtures/authority.json");
@@ -84,13 +77,13 @@ fn authority_digest(review: &SealedReview) -> String {
         .to_owned()
 }
 
-/// 用固定源码观察一份 Authority 的摘要与 Seal
+/// 获取固定源码的项目事实摘要与 Seal
 fn authority_identity(authority: &serde_json::Value) -> (String, String) {
     let bytes = serde_json::to_vec(authority).unwrap();
     authority_identity_bytes(&bytes)
 }
 
-/// 用固定源码观察原始 Authority 字节的摘要与 Seal
+/// 读取原始 Authority 对应的摘要与 Seal
 fn authority_identity_bytes(bytes: &[u8]) -> (String, String) {
     let documents = [AuthorityDocument {
         relative_path: "authority.json",
@@ -109,7 +102,7 @@ fn authority_identity_bytes(bytes: &[u8]) -> (String, String) {
 
 // 输入：Authority 事实接纳
 
-/// 验证项目只能提交项目事实，不能重定义标准规则
+/// 检查项目事实的适用边界
 #[test]
 fn project_authority_has_only_project_owned_facts() {
     let authority: serde_json::Value =
@@ -199,7 +192,7 @@ fn quantity_admission_closes_raw_grammar_before_review() {
     compile_value(&valid).expect("trailing suffix digits must compile");
 }
 
-/// 验证外部生命周期拒绝共同关键词且不推断项目 edition
+/// 核对外部生命周期的关键字限制
 #[test]
 fn rust_external_lifetimes_preserve_edition_independence() {
     for (name, accepted) in [
@@ -246,17 +239,18 @@ fn rust_external_lifetimes_preserve_edition_independence() {
 #[test]
 fn document_identity_validate_before_capture() {
     let reviewer = reviewer();
-    let assert_rejected = |sources: &[(&str, &str)]| {
-        assert_eq!(
-            review_sources(&reviewer, "invalid-document", sources)
-                .disposition(),
-            Disposition::Rejected
-        );
-    };
-    assert_rejected(&[
+    let duplicate = [
         ("src/value.py", "distance_m = 1\n"),
-        ("src\\value.py", "distance_m = 1\n"),
-    ]);
+        ("src\\value.py", "distance_m = 2\n"),
+        ("later.txt", ""),
+    ];
+    let ReviewTerminal::Rejected(error) =
+        review_sources(&reviewer, "duplicate", &duplicate)
+    else {
+        panic!("expected duplicate path rejection");
+    };
+    assert_eq!(error.code(), "request.path");
+    assert_eq!(error.message(), "duplicate document path src/value.py");
     for path in [
         "",
         "src/./value.py",
@@ -267,11 +261,13 @@ fn document_identity_validate_before_capture() {
         "src/value.h",
         "src/value.txt",
     ] {
-        assert_rejected(&[(path, "distance_m = 1\n")]);
+        let input = [(path, "distance_m = 1\n")];
+        let result = review_sources(&reviewer, "invalid", &input);
+        assert_eq!(result.disposition(), Disposition::Rejected, "{path}");
     }
 }
 
-/// 验证工作区拒绝非 Unicode 路径和规范化后重名的路径
+/// 核对路径编码和重名限制
 #[cfg(unix)]
 #[test]
 fn workspace_source_identity_is_unique() {
@@ -414,58 +410,52 @@ fn profile_directives_and_trailing_comments_are_exact() {
     }
 }
 
-/// 验证四语言普通注释区分句号硬违规与裸括号待确认
+const COMMENT_MARKERS: [(&str, &str); 4] = [
+    ("value.py", "#"),
+    ("value.rs", "//"),
+    ("value.c", "//"),
+    ("value.cpp", "//"),
+];
+
+/// 按语言构造并审查逐行注释
+fn review_comment(
+    revision: &str,
+    path: &str,
+    marker: &str,
+    body: &str,
+) -> SealedReview {
+    let source: String = body
+        .lines()
+        .map(|line| format!("{marker} {line}\n"))
+        .collect();
+    sealed(review_sources(&reviewer(), revision, &[(path, &source)]))
+}
+
+/// 区分句号与圆括号的审查等级
 #[test]
 fn ordinary_comment_punctuation_and_parenthesized_text_have_distinct_grades() {
-    for (path, marker) in [
-        ("value.py", "#"),
-        ("value.rs", "//"),
-        ("value.c", "//"),
-        ("value.cpp", "//"),
-    ] {
-        for (body, rule, grade) in [
-            (
-                "计算距离。",
-                "source.comment_punctuation",
-                csu::FindingGrade::HardViolation,
-            ),
-            (
-                "计算距离。再计算时间",
-                "source.comment_punctuation",
-                csu::FindingGrade::HardViolation,
-            ),
-            (
-                "Calculate distance.",
-                "source.comment_punctuation",
-                csu::FindingGrade::HardViolation,
-            ),
-            (
-                "Calculate distance. Then return",
-                "source.comment_punctuation",
-                csu::FindingGrade::HardViolation,
-            ),
-            (
-                "计算距离（附加说明）",
-                "source.comment_parentheses",
-                csu::FindingGrade::ReviewRequired,
-            ),
-            (
-                "计算距离(additional explanation)",
-                "source.comment_parentheses",
-                csu::FindingGrade::ReviewRequired,
-            ),
-            (
-                "数组形状(B,C,H,W)",
-                "source.comment_parentheses",
-                csu::FindingGrade::ReviewRequired,
-            ),
+    let punctuation = (
+        "source.comment_punctuation",
+        csu::FindingGrade::HardViolation,
+    );
+    let parenthesized = (
+        "source.comment_parentheses",
+        csu::FindingGrade::ReviewRequired,
+    );
+    for (path, marker) in COMMENT_MARKERS {
+        for (body, (rule, grade)) in [
+            ("计算距离。", punctuation),
+            ("计算距离。再计算时间", punctuation),
+            ("Calculate distance.", punctuation),
+            ("Calculate distance. Then return", punctuation),
+            ("Do not match /.", punctuation),
+            ("查看 src/main.rs.", punctuation),
+            ("计算距离（附加说明）", parenthesized),
+            ("计算距离(additional explanation)", parenthesized),
+            ("数组形状(B,C,H,W)", parenthesized),
+            ("参见 <https://example.org>（仅限内部）", parenthesized),
         ] {
-            let source = format!("{marker} {body}\n");
-            let review = sealed(review_sources(
-                &reviewer(),
-                "comment-prose",
-                &[(path, &source)],
-            ));
+            let review = review_comment("comment-prose", path, marker, body);
             assert_eq!(review.completion(), csu::Completion::Complete);
             assert_eq!(review.findings().len(), 1, "{path}: {body}");
             let finding = &review.findings()[0];
@@ -483,33 +473,24 @@ fn ordinary_comment_punctuation_and_parenthesized_text_have_distinct_grades() {
     }
 }
 
-/// 验证普通注释允许版本号、路径和代码示例中的标点
+/// 保留技术拼写与代码示例中的标点
 #[test]
 fn ordinary_comment_native_text_and_code_are_allowed() {
-    for (path, marker) in [
-        ("value.py", "#"),
-        ("value.rs", "//"),
-        ("value.c", "//"),
-        ("value.cpp", "//"),
-    ] {
+    for (path, marker) in COMMENT_MARKERS {
         for body in [
             "计算距离并返回结果",
             "采用 v3.0.0 与 1.25 进行计算",
             "参见 https://example.org/guide 与 src/model.rs",
+            "在 src/.. 下查找",
+            "在 src/. 和 src\\.. 下查找",
             "使用 `calculate_distance(1.25)` 与 `（。）`",
             "参见 [调用说明](https://example.org/guide)",
+            "[甲](a(b。)c)和[乙](d。)",
             "```text\n示例内容。Calculate distance. (B,C,H,W)\n```",
             "~~~~text\n示例内容。（附加说明）\n~~~~",
         ] {
-            let source: String = body
-                .lines()
-                .map(|line| format!("{marker} {line}\n"))
-                .collect();
-            let review = sealed(review_sources(
-                &reviewer(),
-                "comment-technical",
-                &[(path, &source)],
-            ));
+            let review =
+                review_comment("comment-technical", path, marker, body);
             assert_eq!(review.completion(), csu::Completion::Complete);
             assert!(
                 review.findings().is_empty(),
@@ -534,41 +515,45 @@ fn ordinary_comment_native_text_and_code_are_allowed() {
     }
 }
 
-/// 验证围栏结束后恢复正文检查，未闭合的反引号也不会遮住句号
+/// 检查标记内外的正文句号
 #[test]
 fn ordinary_comment_code_keeps_narrative_visible() {
-    for (path, marker) in [
-        ("value.py", "#"),
-        ("value.rs", "//"),
-        ("value.c", "//"),
-        ("value.cpp", "//"),
-    ] {
+    for (path, marker) in COMMENT_MARKERS {
         for (body, expected_line) in [
             ("```text\n示例内容。（附加说明）\n```\n仍需检查。", 4),
             ("`未配对的技术标记。", 1),
             ("``未配对的技术标记。`", 1),
             ("```call()``` 这里是正文。", 1),
+            ("**Stop.** Then retry", 1),
+            ("[__Stop.__](https://example.org/a(b))", 1),
         ] {
-            let source: String = body
-                .lines()
-                .map(|line| format!("{marker} {line}\n"))
-                .collect();
-            let review = sealed(review_sources(
-                &reviewer(),
-                "comment-code-scope",
-                &[(path, &source)],
-            ));
+            let review =
+                review_comment("comment-code-scope", path, marker, body);
+            assert_eq!(review.completion(), csu::Completion::Complete);
             assert_eq!(review.findings().len(), 1, "{path}: {body}");
-            assert_eq!(
-                review.findings()[0].rule(),
-                "source.comment_punctuation"
-            );
-            assert_eq!(
-                review.findings()[0].line(),
-                expected_line,
-                "{path}: {body}"
-            );
+            let finding = &review.findings()[0];
+            assert_eq!(finding.rule(), "source.comment_punctuation");
+            assert_eq!(finding.grade(), csu::FindingGrade::HardViolation);
+            assert_eq!(finding.line(), expected_line, "{path}: {body}");
         }
+    }
+}
+
+/// 核对块注释首行与续行的起始列
+#[test]
+fn block_comment_column_is_line_relative() {
+    let review = sealed(review_sources(
+        &reviewer(),
+        "comment-column",
+        &[("value.c", "            /* 示例。\n错。\n*/\n")],
+    ));
+    assert_eq!(review.completion(), csu::Completion::Complete);
+    assert_eq!(review.findings().len(), 2);
+    for (finding, position) in review.findings().iter().zip([(1, 13), (2, 1)])
+    {
+        assert_eq!(finding.rule(), "source.comment_punctuation");
+        assert_eq!(finding.grade(), csu::FindingGrade::HardViolation);
+        assert_eq!((finding.line(), finding.column()), position);
     }
 }
 
@@ -672,9 +657,9 @@ fn coverage_closes_all_owned_families_without_mask() {
     );
 }
 
-// 演进：项目事实身份与影响上限
+// 项目事实如何影响审查结论和封存摘要
 
-/// 验证未注册词元的结果确定，注册变更可还原
+/// 验证撤销词元登记后能恢复原结论
 #[test]
 fn project_registry_changes_new_authority_identity() {
     let mut base: serde_json::Value = serde_json::from_str(AUTHORITY).unwrap();
@@ -725,7 +710,7 @@ fn project_registry_changes_new_authority_identity() {
     }
 }
 
-/// 验证项目事实重排不改变身份，内容变化改变身份
+/// 区分项目事实的重排与内容变更
 #[test]
 fn project_fact_identity_is_canonical_and_changes_with_facts() {
     let base: serde_json::Value = serde_json::from_str(AUTHORITY).unwrap();

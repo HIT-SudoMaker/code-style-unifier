@@ -15,7 +15,7 @@ CLI 和 skill 的安装及调用入口见 [README](../README.md#installation)。
 
 项目 Authority 的约定位置是 `<项目根目录>/.csu/authority/authority.json`，CLI 仍须显式传入 `--authority`。
 CSU Review skill 优先使用指定路径，否则检查这个约定位置；目录存在不代表输入文件完整有效。
-直接运行 CLI 不创建记录目录，只有 skill 执行新审查时才会保存运行记录。
+直接运行 CLI 不创建记录目录。skill 和它附带的[可选调用器](#持续审查)会保存运行记录。
 
 选定文件缺失时，CLI 返回带准备指引的 `Rejected`，退出码 2，尚未扫描源码；Agent 则先执行只读项目摸底，
 整理受检范围、语言、入口、依赖声明、已有说明，以及编写 Authority 所需的候选事实、来源和待确认问题。
@@ -150,20 +150,69 @@ CLI 只向 stdout 输出结果，不自动创建报告文件；输出错误可�
 
 安装后在 Codex 使用 `$csu-review`，在 Claude Code 使用 `/csu-review`，并给出范围和 Authority。
 
-也可以提供已有结果，请 Agent 解读；历史记录只描述原来的输入。
-未指定 Authority 时，Agent 使用项目默认位置；文件缺失时执行上述准备流程。
-缺少可执行文件、范围或完整输出时，先处理 setup/capture blocker，不生成推测的源码结论。
+也可以请 Agent 解读已有结果。结论只适用于记录中对应的输入。
+未指定 Authority 时，Agent 使用项目默认位置。文件缺失时执行上述准备流程。
+缺少可执行文件、审查范围或完整输出时，Agent 会说明缺少的输入或证据。
 
 [CSU Review](../.agents/skills/csu-review/SKILL.md) 负责调用、捕获和解释结果；文件命名与捕获失败处理由该 skill 统一维护。
 审查保持源码只读；需要修复或登记事实时，按单独授权的[修复指引](../.agents/skills/csu-review/references/remediation.md)继续。
 
+## 持续审查
+
+安装 CSU Review，将 `csu` 加入 PATH。从项目根用 Python 3.9 或更高版本运行调用器。
+示例使用项目内的 `.agents` 安装路径。使用 Claude Code 或全局安装时，换成实际的 `review.py` 路径。
+
+```bash
+python -B .agents/skills/csu-review/scripts/review.py --project-root . --workspace src --workspace tests
+```
+
+调用器依次审查各范围，返回最大的退出码。按需指定参数。
+
+| 参数 | 用途 |
+|---|---|
+| `--project-root` | 指定实际项目根，确定记录位置 |
+| `--workspace` | 指定相对项目根的目录或绝对路径，可重复传入，支持外部快照 |
+| `--executable` | 指定原生程序，默认从 PATH 查找 `csu` |
+| `--authority` | 指定含 `authority.json` 的目录，默认使用项目下的 `.csu/authority` |
+
+项目自行筛选依赖、构造快照并执行额外复核。
+
+### 接收编辑器事件
+
+每个项目启动一个带 `--events` 的会话。编辑器负责监视文件，并向标准输入逐行发送 UTF-8 JSON。
+忽略 `.csu/runs/` 下的写入，继续通知 Authority 的修改。
+
+| 何时发送 | 一行输入 | 对审查的影响 |
+|---|---|---|
+| 打开项目、切换分支或批量改名 | `{"event":"auto"}` | 请求全部已配置范围 |
+| 保存源码 | `{"path":"src/example.py"}` | 只请求包含该文件的范围，合并同范围待执行的自动请求 |
+| 手动检查测试代码 | `{"event":"manual","workspace":"tests"}` | 替代同范围尚未启动的自动请求，保留每次手动请求 |
+| 撤销测试范围的自动审查 | `{"event":"cancel","workspace":"tests"}` | 取消排队中的自动请求，使该范围较早的反馈过期 |
+
+### 核对反馈状态
+
+文件变化时撤下旧反馈。`RUN.txt` 记录发布时的状态。显示结果前，核对会话、范围和请求代次，再读取最新反馈的 `state`。
+
+| 状态 | 编辑器如何处理 |
+|---|---|
+| `current` | 读取 `disposition` 和[审查终态](#读取结果)，只有 `clean` 表示通过 |
+| `stale` | 输入已变或请求已过期，等待新的自动审查或重新发起手动审查 |
+| `blocked` | 检查输入、程序和记录写入错误，修复后重新请求 |
+
+调用器在审查前后核对文件名和字节、Authority、程序及可用的分支标记。
+两次核对之间发生又撤回的改动需要编辑器通知。队列和退出码见[调用合同](../.agents/skills/csu-review/references/contract.md#optional-host-for-one-project)。
+
 ## 运行记录与清理
 
-skill 执行新审查时创建 `.csu/runs/<UTC-run-id>/`，保存原始结果、`RUN.txt` 调用来源和非空 stderr，
-不覆盖已有运行。记录用于核对当时的输入与结论，不参与下一次审查。
+CSU Review 为每次审查创建独立的 `.csu/runs/<UTC-run-id>/`。调用器最后写入 `RUN.txt`。
+读取记录时先核对文件摘要，跳过缺少该标记的目录和 `.part` 临时文件。
 
-结果解释完成后，不再需要的临时运行可以删除；删除记录不会改变原来的审查结论。
-需要长期复查或审计时，应使用项目明确指定的版本库、Issue 或其他记录系统，不由 skill 自行创建旁路归档目录。
+| 文件 | 用途 |
+|---|---|
+| `RUN.txt` | 核对调用来源、输入、参数和退出码 |
+| `CSU-REVIEW.json` | 读取完整终态，包括 `Incomplete`、`Rejected` 和 `Failed` |
+| `CSU-STDERR.txt` | 查看非空的错误输出 |
+| `CSU-STDOUT.txt` | 排查无法核验的原始输出，不能据此判定通过 |
 
-清理时只处理选定的运行目录，保留项目的 `.csu/authority` 和源码。运行记录通常被 Git 忽略，
-因此干净的 Git 状态不表示 `.csu/runs/` 已清空；这些记录也不属于 CSU 发布包。
+长期审计使用项目指定的记录系统。清理时只删除选定的运行目录，保留 `.csu/authority` 和源码。
+Git 通常忽略运行目录，发布包也不包含这些记录。
